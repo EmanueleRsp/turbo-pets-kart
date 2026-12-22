@@ -41,8 +41,8 @@ export function statRow(ctx, art, values, x, y, w, color, short = w < 40) {
 /** Tutti i pets, sei per riga; quello scelto porta già cappello e occhi. */
 export function petGrid(ctx, art, nav, who, x0, y0, color, pitch = 36) {
   // Il pet scelto per ultimo: la sua cornice copre i vicini.
-  const cells = CHARACTERS.map((c, i) => ({ c, x: x0 + (i % COLS) * 35, y: y0 + Math.floor(i / COLS) * pitch, on: who.char === c.id }));
-  for (const e of cells) e.foc = nav.zone(`c:${e.c.id}`, e.x, e.y, 35, pitch);
+  const cells = CHARACTERS.map((c, i) => ({ c, x: x0 + (i % COLS) * 34, y: y0 + Math.floor(i / COLS) * pitch, on: who.char === c.id }));
+  for (const e of cells) e.foc = nav.zone(`c:${e.c.id}`, e.x, e.y, 34, pitch);
   for (const { c, x, y, on, foc } of cells.sort((a, b) => a.foc * 2 + a.on - b.foc * 2 - b.on)) {
     chip(ctx, x - 1, y - 1, 34, 34, C.ink, 2);
     if (on || foc) { chip(ctx, x - 4, y - 4, 40, 40, C.ink, 3); chip(ctx, x - 3, y - 3, 38, 38, foc ? C.yellow : color, 2); }

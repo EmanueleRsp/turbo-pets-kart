@@ -179,25 +179,27 @@ export function createDriverSelect(app) {
     chrome.header(ctx, nav, 'Pet e kart', { accent: flow.accent, t });
     petGrid(ctx, art, nav, picks[0], 12, 36, PLAYER[0]);
     KARTS.forEach((k, i) => {
-      const x = 12 + (i % 3) * 67, y = 145 + Math.floor(i / 3) * 53, on = picks[0].body === k.id;
-      const foc = nav.zone(`k:${k.id}`, x, y, 67, 52, { to: SIDE[i] }), up = foc ? 2 : 0;
-      plate(ctx, x, y - up, 65, 50, { sel: foc, screws: false, ...(on && !foc ? { fill: PLAYER[0], light: C.cream, shade: C.wine } : {}) });
-      chip(ctx, x + 4, y + 3 - up, 57, 32, on || foc ? C.night : C.ink, 2);
-      ctx.save(); ctx.beginPath(); ctx.rect(x + 4, y + 3 - up, 57, 32); ctx.clip();
+      const x = 12 + (i % 3) * 68, y = 145 + Math.floor(i / 3) * 53, on = picks[0].body === k.id;
+      const foc = nav.zone(`k:${k.id}`, x, y, 68, 52, { to: SIDE[i] }), up = foc ? 2 : 0;
+      plate(ctx, x, y - up, 66, 50, { sel: foc, screws: false, ...(on && !foc ? { fill: PLAYER[0], light: C.cream, shade: C.wine } : {}) });
+      chip(ctx, x + 4, y + 3 - up, 58, 32, on || foc ? C.night : C.ink, 2);
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 4, y + 3 - up, 58, 32); ctx.clip();
       drawKart(ctx, art, bodyIcon(k.id), foc ? spin : 14, x + 32, y + 28 - up, 1);
       ctx.restore();
       art.text(ctx, k.name, x + 33, y + 38 - up, { color: on || foc ? C.ink : C.cream, shadow: null, align: 'center', font: 'small' });
     });
     const c = petOf(picks[0].char), k = KARTS.find((e) => e.id === picks[0].body);
-    const px = Math.round(220 + (1 - ease.out(t / 0.3)) * 60);
-    board(ctx, px, 34, 250, 152, { accent: PLAYER[0] });
-    preview(ctx, 0, px + 163, 156, 2);
+    const px = Math.round(224 + (1 - ease.out(t / 0.3)) * 60);
+    board(ctx, px, 34, 246, 152, { accent: PLAYER[0] });
+    preview(ctx, 0, px + 160, 156, 2);
     art.text(ctx, c.name, px + 10, 41, { color: C.yellow, shadow: C.ink, font: 'big' });
     wrapText(art, c.desc, 100, { font: 'small' }).forEach((l, i) => art.text(ctx, l, px + 10, 57 + i * 10, { color: C.sand, shadow: null, font: 'small' }));
     bubble(ctx, art, c.quip, px + 8, 82, 96, { side: 'right', tail: 88 });
-    bars(ctx, 0, px + 9, 168, 47);
-    lookRows(ctx, chrome, nav, picks[0], px + 2, 190, 246);
-    chrome.button(ctx, nav, 'go', locked ? 'Si parte!' : 'Avanti', px + 60, 228, 130, 21, { font: 'big', color: C.orange });
+    // Il kart grande arriva fin qui: una fascia scura tiene leggibili le statistiche.
+    ctx.globalAlpha = 0.78; rect(ctx, px + 2, 166, 242, 18, C.night); ctx.globalAlpha = 1;
+    bars(ctx, 0, px + 8, 168, 47);
+    lookRows(ctx, chrome, nav, picks[0], px, 190, 244);
+    chrome.button(ctx, nav, 'go', locked ? 'Si parte!' : 'Avanti', px + 58, 228, 130, 21, { font: 'big', color: C.orange });
   }
 
   return {
