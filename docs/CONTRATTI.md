@@ -8,7 +8,7 @@ corretto (accenti compresi). Identificatori di dominio in italiano o come in `sh
 `shared/constants.js` e `shared/math.js` sono la fonte unica: si importano, non si ricopiano e non si modificano.
 
 ## Vincoli tecnici
-- In LAN la pagina è `http://192.168.x.x:4242`: **contesto non sicuro**. Vietati AudioWorklet, crypto.randomUUID,
+- In LAN la pagina è `http://192.168.x.x:4243`: **contesto non sicuro**. Vietati AudioWorklet, crypto.randomUUID,
   clipboard, service worker, SharedArrayBuffer. La Gamepad API può mancare: si degrada senza errori.
 - `shared/**` gira identico in Node e nel browser: niente DOM, niente Node API, niente `Math.random`/`Date` (si usa `race.rng`).
 - Il server serve `client/` su `/` e `shared/` su `/shared/`. Nel client si importa con percorsi assoluti

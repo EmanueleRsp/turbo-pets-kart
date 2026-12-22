@@ -45,6 +45,8 @@ export function createDriverSelect(app) {
 
   function preview(ctx, i, cx, by, scale) {
     const set = kartOf(i, picks[i]);
+    // Cappello alto su un pet alto: il kart scende quanto basta perché la punta resti nello schermo.
+    by += Math.min(14, Math.max(0, Math.max(...set.frames.map((f) => f.ay)) * scale - by + 4));
     for (let r = 0; r < 10; r++) {
       const hw = Math.round(36 * scale * Math.sqrt(1 - ((r - 4.5) / 5.5) ** 2));
       rect(ctx, cx - hw, by - 6 + r, hw * 2, 1, r % 2 ? C.violet : C.plum);

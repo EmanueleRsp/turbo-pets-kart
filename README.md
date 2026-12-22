@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="docs/media/logo.png" alt="Turbo Pixel Kart" width="560">
+  <img src="docs/media/logo.png" alt="Turbo Pets Kart" width="560">
 </p>
 
 <p align="center">
-  <b>Kart, derapate e colpi bassi in pixel art.</b><br>
-  Da soli, in quattro sul divano o in dodici in LAN. Si gioca nel browser, si avvia con un comando.
+  <b>I pets del terminale hanno preso la patente.</b><br>
+  Diciotto compagni di lavoro, sei kart, nessun rispetto per le precedenze.
 </p>
 
 <p align="center">
-  <img src="docs/media/copertina.webp" alt="Cinque spezzoni di gara: prato, spiaggia, vulcano, città al neon e autostrada tra le stelle" width="900">
+  <img src="docs/media/copertina.webp" alt="Cinque spezzoni di gara coi pets: prato, spiaggia, vulcano, bosco e autostrada tra le stelle" width="900">
 </p>
 
 <p align="center">
-  <b>8</b> piste · <b>2</b> arene · <b>8</b> piloti · <b>6</b> kart · <b>23</b> oggetti · <b>0</b> file di grafica o audio: li crea tutti il codice
+  <b>18</b> pets · <b>7</b> cappelli · <b>6</b> tipi di occhi · <b>8</b> piste · <b>23</b> oggetti · fino a <b>12</b> in LAN
 </p>
 
 ## Si parte
@@ -20,55 +20,45 @@
 Serve [Node.js](https://nodejs.org) 20 o più recente.
 
 ```sh
-git clone https://github.com/EmanueleRsp/turbo-pixel-kart
-cd turbo-pixel-kart
+git clone https://github.com/EmanueleRsp/turbo-pets-kart
+cd turbo-pets-kart
 npm install
 npm start
 ```
 
-Apri **<http://localhost:4242>** e premi Invio.
+Apri **<http://localhost:4243>** e premi Invio.
+
+## La griglia di partenza
+
+<p align="center"><img src="docs/media/piloti.webp" alt="I diciotto pets sui loro kart, che ruotano" width="900"></p>
+
+Sono i pets di **[Herdr Pets](https://github.com/giuliocapecchi/herdr-pets)** di **Giulio Capecchi**, ridisegnati in 3D pixel per
+pixel. Ognuno ha statistiche, battute e un carattere suo quando lo guida il computer.
+
+> **Anatra**: «Quack. Hai provato a spiegarlo a me?»<br>
+> **Polpo**: «Otto braccia, zero conflitti di merge.»<br>
+> **Pinguino**: «Tutto sotto controllo. In produzione fa solo freschino.»
+
+Poi li vesti: corona, cilindro, elica, aureola, cappello da mago, berretto o una paperella in testa. Occhi a stella, a croce o a
+spirale, secondo come è andato lo sprint.
 
 ## In pista
 
-| | | | |
-|:-:|:-:|:-:|:-:|
-| ![](docs/media/prato.webp) | ![](docs/media/spiaggia.webp) | ![](docs/media/fabbrica.webp) | ![](docs/media/bosco.webp) |
-| **Prato Lucente** | **Spiaggia Corallo** | **Fabbrica Ingranaggi** | **Bosco Stregato** |
-| ![](docs/media/ghiaccio.webp) | ![](docs/media/vulcano.webp) | ![](docs/media/neon.webp) | ![](docs/media/stelle.webp) |
-| **Vetta Ghiacciata** | **Canyon Vulcano** | **Metropoli Neon** | **Autostrada Stellare** |
-
-Presse che schiacciano, granchi, fiammate, lastre di ghiaccio, tratti in antigravità e una planata tra i pianeti. Ogni pista ha
-le sue scorciatoie: alcune si aprono solo a chi ha tenuto da parte un peperoncino.
-
-## Chi guida
-
-<p align="center"><img src="docs/media/piloti.webp" alt="Gli otto piloti sui loro kart, che ruotano" width="760"></p>
-
-Ogni pilota e ogni kart hanno velocità, scatto, peso, sterzo e tenuta propri. Quando li guida il computer hanno anche un
-carattere: Brunone cerca il contatto, Fiammella taglia per le scorciatoie, Ghiacciolo si tiene l'oggetto come scudo.
-
-## Con che armi
-
-<p align="center"><img src="docs/media/oggetti.png" alt="I ventitré oggetti del gioco" width="820"></p>
-
-Più sei indietro, più il gioco ti aiuta. Se sei primo, tieni d'occhio la **Corona** e non buttare il **Megafono**.
-
-## Come si gioca
+| | | |
+|:-:|:-:|:-:|
+| ![](docs/media/spiaggia.webp) | ![](docs/media/vulcano.webp) | ![](docs/media/bosco.webp) |
+| ![](docs/media/neon.webp) | ![](docs/media/ghiaccio.webp) | ![](docs/media/stelle.webp) |
 
 | | |
 |:-:|:-:|
 | ![](docs/media/quattro.webp) | ![](docs/media/battaglia.webp) |
-| **Fino a 4 sullo stesso schermo**, con gamepad e tastiera insieme | **Battaglia a palloncini** in due arene |
+| **Fino a 4 sullo stesso schermo** | **Battaglia a palloncini** |
 
-- **Gran Premio**: quattro piste, una coppa, il podio.
-- **Gara singola**: una pista, le regole che vuoi. Da 50cc a 200cc, anche a specchio, con bot di tre livelli.
-- **Prova a tempo**: tu contro il fantasma del tuo giro migliore.
-- **LAN**: gara, coppa e battaglia fino a dodici, e chi resta fuori guarda.
+Gran Premio, gara singola, prova a tempo contro il tuo fantasma e battaglia. Da soli, sul divano o in LAN.
 
-**Il trucco è la derapata.** Tienila in curva e guarda le scintille: più cambiano colore, più forte è il turbo quando la lasci.
-Premi salto sul ciglio di una rampa per un'acrobazia, stai in scia per uno scatto, e al via accelera al momento giusto.
+<p align="center"><img src="docs/media/oggetti.png" alt="I ventitré oggetti del gioco" width="820"></p>
 
-### Comandi
+## Comandi
 
 | | Tastiera | Xbox e simili | PlayStation |
 |---|:-:|:-:|:-:|
@@ -80,52 +70,31 @@ Premi salto sul ciglio di una rampa per un'acrobazia, stai in scia per uno scatt
 | Guarda dietro | `Q` | `Y` | `△` |
 | Pausa | `P` `Esc` | `Start` | `Options` |
 
-I controller si riconoscono da soli, e il gioco mostra i simboli del tuo. Dal telefono si gioca col tocco. Tutto il resto, comprese
-le due metà di tastiera per giocare in due, è in **Come si gioca**.
+**Il trucco è la derapata**: tienila in curva, aspetta che le scintille cambino colore, lascia. Il resto è in **Come si gioca**.
 
-## In LAN
+## Sfida i colleghi
 
-```mermaid
-flowchart LR
-  S["💻 Chi ospita<br/><code>npm start</code>"]
-  S --- A["💻 Portatile"]
-  S --- B["🎮 PC col gamepad"]
-  S --- C["📱 Telefono col QR"]
-```
-
-1. **Uno solo** avvia il server. Il terminale stampa l'indirizzo per gli altri, tipo `http://192.168.1.20:4242`.
+1. **Uno solo** avvia il server. Il terminale stampa l'indirizzo per gli altri, tipo `http://192.168.1.20:4243`.
 2. Gli altri lo aprono nel browser, o inquadrano il codice QR nella stanza. Non devono installare niente.
-3. Chi ospita sceglie la gara e dà il via. Chi perde la rete viene sostituito da un bot e riprende il volante quando torna.
+3. Chi ospita sceglie la gara e dà il via.
 
-Non si collegano? Di solito è il firewall di chi ospita: il terminale suggerisce il comando giusto. Per cambiare porta:
-`npm start -- --port 5000`.
+Non si collegano? Di solito è il firewall di chi ospita: il terminale suggerisce il comando giusto.
 
 > Il server è pensato per la rete di casa o dell'ufficio, tra persone che si fidano: non esporlo su Internet.
 
-## Sotto il cofano
+## Da dove viene
 
-JavaScript puro, nessuna build, una sola dipendenza (`ws`).
+```mermaid
+flowchart LR
+  K["🏁 Turbo Pixel Kart<br/>motore, piste, oggetti, LAN"] --> T["🐾 <b>Turbo Pets Kart</b>"]
+  P["🦆 Herdr Pets<br/>i 18 pets, cappelli, occhi"] --> T
+```
 
-- **Tutto generato dal codice**: kart e piloti sono solidi 3D disegnati pixel per pixel a 24 angoli, le piste sono curve dipinte su
-  una griglia, le musiche sono spartiti suonati da un piccolo sintetizzatore.
-- **Renderer software** a 480×270 con profondità per pixel: niente WebGL.
-- **Una sola simulazione** a 60 passi al secondo, deterministica, uguale nel browser e sul server.
-- **LAN autorevole**: decide il server, il tuo browser prevede il tuo kart e si corregge senza scatti.
-- **Bot leali**: stessa fisica e stessi comandi dei giocatori, più un leggero elastico sulla velocità.
-
-| Comando | Cosa fa |
-|---|---|
-| `npm test` | tutte le prove automatiche |
-| `node tools/sim-races.mjs` | centinaia di gare di soli bot, per il bilanciamento |
-| `node tools/render-tracks.mjs` | le piste viste dall'alto, in PNG |
-
-Come sono divisi i moduli: [docs/CONTRATTI.md](docs/CONTRATTI.md).
-
-## Il fratello
-
-**[Turbo Pets Kart](https://github.com/EmanueleRsp/turbo-pets-kart)**: stesso gioco, ma al volante ci sono i 18 pets di
-[Herdr Pets](https://github.com/giuliocapecchi/herdr-pets).
+- **[Turbo Pixel Kart](https://github.com/EmanueleRsp/turbo-pixel-kart)** è il gioco di partenza, con i suoi piloti. Lì è spiegato
+  anche com'è fatto sotto il cofano: JavaScript puro, grafica e musica generate dal codice.
+- **[Herdr Pets](https://github.com/giuliocapecchi/herdr-pets)** è la casa dei pets: vivono in una finestra di Herdr e reagiscono a
+  quello che fanno i tuoi agenti. Grazie a Giulio per averli creati.
 
 ## Licenza
 
-[MIT](LICENSE). Progetto amatoriale e gratuito; nomi, grafica e musiche sono originali.
+[MIT](LICENSE). I pets sono © Giulio Capecchi, licenza MIT: testo e dettagli in [NOTICE](NOTICE). Progetto amatoriale e gratuito.
