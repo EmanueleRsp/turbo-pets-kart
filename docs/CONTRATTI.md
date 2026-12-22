@@ -182,7 +182,7 @@ Dopo una gara in rete `main.js` torna alla stessa schermata lobby (la connession
 
 ## 8. Rete: `server/`, `shared/net/`, `client/net/`
 Server autorevole a 60 tick che fa girare lo stesso `createRace`; istantanee a 30 Hz; il client prevede il proprio kart (`stepKart`) e riconcilia,
-interpola gli altri ~80 ms indietro. Una sala per server: il primo entrato è l'ospite e sceglie modo (gara singola, coppa, battaglia), pista, cilindrata, bot, oggetti, specchio;
+e mostra gli altri nello stesso istante, estrapolandoli; chi guarda soltanto li vede interpolati. Una sala per server: il primo entrato è l'ospite e sceglie modo (gara singola, coppa, battaglia), pista, cilindrata, bot, oggetti, specchio;
 gli altri scelgono pilota e kart e si dichiarano pronti. Chi si scollega in gara diventa bot e può rientrare col suo gettone; chi arriva a gara iniziata guarda e gioca la successiva.
 Il server stampa gli indirizzi LAN e li mostra nella lobby. Il server non si fida di nulla: valida, limita dimensione e frequenza dei messaggi, non serve file fuori da client/ e shared/.
 
@@ -196,5 +196,5 @@ Il gioco è lo stesso; cambiano personaggi, nome e identità. Le correzioni comu
   Fonte delle forme: `SPECIES`, `HATS`, `EYES` in `mods/pets/sprites.js` di github.com/giuliocapecchi/herdr-pets (MIT). Devono riconoscersi a colpo d'occhio come quelli.
 - **Aspetto**: `player.hat` (id in `HATS`, '' = niente) e `player.eyes` (id in `EYES`, 'dot' = normali), ricopiati su ogni kart come `char` e `body`; viaggiano in LAN nel roster,
   si salvano con il profilo, i bot ne hanno di casuali. Valori sconosciuti → '' e 'dot'. Non toccano fisica, urti o classifica.
-- **Grafica**: `art.kart(char, body, color, hat, eyes)`, `art.portrait(char, size, hat, eyes)`; gli ultimi due sono facoltativi. `glider(char)` e `rocket(char)` invariati.
+- **Grafica**: `art.kart(char, body, color, hat, eyes)`, `art.portrait(char, size, hat, eyes)`; gli ultimi due sono facoltativi. `rocket(char, hat, eyes)` come sopra, `glider(char)` invariato.
 - **Identità**: titolo e logo «Turbo Pets Kart», chiave di salvataggio diversa da quella dell'altro gioco, porta 4243. Crediti a Giulio Capecchi nel gioco, nel README e in NOTICE.
