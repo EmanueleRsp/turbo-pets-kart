@@ -18,6 +18,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   page.on('pageerror', (e) => problems.push(e.stack || e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`${m.type()}: ${m.text()}`); });
+  // Un gamepad vero lasciato collegato sposterebbe i menu durante la prova.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'getGamepads', { value: () => [null, null, null, null] }));
   await page.goto(`${base}/`);
   const at = () => page.evaluate(() => (tpk.screen === 'race' ? `race:${tpk.current.state}` : tpk.screen));
   const until = async (want, ms = 30000) => {
@@ -44,6 +46,9 @@ try {
   await key('Enter'); await until('class'); await shot('03-cilindrata');
   await key('Enter'); await until('driver'); await shot('04-pilota');
   await key('ArrowRight', 'Enter', 'ArrowRight', 'Enter'); await shot('05-kart');
+  // Dal pulsante si risale a occhi e cappello, e si torna giù
+  await key('ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowDown'); await page.waitForTimeout(300); await shot('05b-aspetto');
+  assert.deepEqual(await page.evaluate(() => tpk.app.save.profile.picks[0]), { char: 'oca', body: 'freccia', hat: 'crown', eyes: 'star' });
   await key('Enter'); await until('cup'); await shot('06-coppa');
   await key('Enter'); await page.waitForFunction(() => tpk.screen === 'race'); await page.waitForTimeout(500); await shot('07-caricamento');
   for (let race = 0; race < 4; race++) {
@@ -77,7 +82,7 @@ try {
   assert.ok(await page.evaluate(() => tpk.app.save.ghost('spiaggia', tpk.app.save.profile.cc)?.data.length > 1000));
   await key('Enter'); await until('race:run'); await page.waitForTimeout(3400);
   await page.keyboard.down('KeyW'); await page.waitForTimeout(1600); await shot('20-fantasma'); await page.keyboard.up('KeyW');
-  assert.equal(await page.evaluate(() => { const f = tpk.current.session.frame().karts; return f.length === 2 && f[1].isGhost; }), true);
+  assert.deepEqual(await page.evaluate(() => { const f = tpk.current.session.frame().karts; return f.length === 2 && [f[1].isGhost, f[1].char, f[1].hat, f[1].eyes]; }), [true, 'oca', 'crown', 'star']);
   assert.equal(await fast(), 'finished'); await until('race:results'); await shot('21-prova-seconda');
 
   // Due giocatori sullo stesso schermo
@@ -106,7 +111,7 @@ try {
   for (let i = 0; i < 6; i++) { await page.waitForTimeout(300); await shot(`33-guida-${i + 1}`); await key('ArrowRight'); }
   await page.evaluate(() => tpk.app.go('options')); await until('options'); await shot('34-opzioni');
   await key('ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowRight'); await page.waitForTimeout(200); await shot('35-crt');
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('turbo-pixel-kart:v1')).options.crt), true);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('turbo-pets-kart:v1')).options.crt), true);
   await key('ArrowLeft');
   await page.mouse.click(720, 246); await page.waitForTimeout(300); await key('Enter'); await page.waitForTimeout(150); await shot('36-tasti-attesa');
   await key('KeyU'); await shot('37-tasti');

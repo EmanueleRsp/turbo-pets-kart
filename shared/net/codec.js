@@ -34,12 +34,12 @@ const ENTITY = [
   ['ttl', TIMER], ['r', NUM, 4], ['t', NUM, 1],
 ];
 // Campi che ai client non servono (o che conoscono già dalla configurazione).
-const SKIP_KART = new Set([...KART.map((f) => f[0]), 'idx', 'id', 'name', 'char', 'body', 'color', 'skill', 'ai', 'prevItem',
+const SKIP_KART = new Set([...KART.map((f) => f[0]), 'idx', 'id', 'name', 'char', 'body', 'hat', 'eyes', 'color', 'skill', 'ai', 'prevItem',
   'items', 'roulette', 'held', 'orbit',
   // stato interno della fisica: serve solo a chi prevede, che lo riceve da OwnEncoder
   'prevDrift', 'glideT', 'wallT', 'safeS', 'cutT', 'wrongT', 'outT', 'tricked']);
 const SKIP_ENTITY = new Set([...ENTITY.map((f) => f[0]), 'eid', 'type']);
-const SKIP_OWN = new Set(['idx', 'id', 'name', 'char', 'body', 'color', 'skill', 'ai']);
+const SKIP_OWN = new Set(['idx', 'id', 'name', 'char', 'body', 'hat', 'eyes', 'color', 'skill', 'ai']);
 const SKIP_EVENT = new Set(['type', 'k', 'x', 'y', 'tick']);
 const PHASES = ['countdown', 'racing', 'finished'];
 

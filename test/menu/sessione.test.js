@@ -6,7 +6,7 @@ const { createRecorder, createGhost } = await import('../../client/game/ghost.js
 const { buildDrivers, raceConfig, humanIdxs } = await import('../../client/game/setup.js');
 const { MODE, PHASE, NO_INPUT, COUNTDOWN_TICKS } = await import('../../shared/constants.js');
 
-const picks = [{ char: 'gatto', body: 'classico' }, { char: 'rana', body: 'bolla' }, { char: 'robot', body: 'freccia' }];
+const picks = [{ char: 'gatto', body: 'classico' }, { char: 'coniglio', body: 'bolla' }, { char: 'robot', body: 'freccia' }];
 const make = (o = {}, opts) => {
   const drivers = buildDrivers({ picks, players: o.players || 1, bots: o.bots ?? 3, seed: 4 });
   const config = raceConfig({ trackId: 'prato', cls: '100', drivers, seed: 4, ...o });
@@ -86,7 +86,7 @@ test('prova a tempo: si registra il fantasma, lo si salva e lo si ripropone fede
   }
   assert.equal(rec.race.phase, PHASE.FINISHED, 'la gara di prova deve chiudersi');
   assert.equal(rec.goTick, COUNTDOWN_TICKS);
-  const total = rec.race.karts[0].lapTimes[0], packed = JSON.parse(JSON.stringify(rec.recorder.pack({ char: 'gatto', body: 'classico', total })));
+  const total = rec.race.karts[0].lapTimes[0], packed = JSON.parse(JSON.stringify(rec.recorder.pack({ char: 'gatto', body: 'classico', hat: 'crown', eyes: 'star', total })));
   assert.ok(packed.data.length < 40000);
   const g = createGhost(packed);
   for (let i = 0; i < path.length; i += 7) if (path[i]) { const p = g.at(i); assert.ok(Math.hypot(p.x - path[i].x, p.y - path[i].y) < 6, `tick ${i}`); }
@@ -96,6 +96,7 @@ test('prova a tempo: si registra il fantasma, lo si salva e lo si ripropone fede
   for (t = 0; t < 14000; t += 1000 / 60) { if (t > 5200) drive(s); s.update(t); }
   assert.ok(s.ghostDelta > 0.5 && s.ghostDelta < 3, String(s.ghostDelta));
   const f = s.frame(); assert.equal(f.karts.length, 2); assert.equal(f.karts[1].isGhost, true); assert.ok(f.karts[1].ghostT > 0);
+  assert.deepEqual([f.karts[1].hat, f.karts[1].eyes], ['crown', 'star'], 'il fantasma conserva l\'aspetto');
   assert.equal(s.race.karts.length, 1); assert.deepEqual(s.race.standings(), [0]);
 });
 

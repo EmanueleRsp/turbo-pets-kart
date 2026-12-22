@@ -6,7 +6,7 @@ import { createRace } from '../../shared/sim/race.js';
 import { MAX_ENTITIES } from '../../shared/sim/items/tuning.js';
 
 const players = (n) => Array.from({ length: n }, (_, i) => ({
-  id: `b${i}`, name: `Bot ${i}`, char: CHARACTERS[i % 8].id, body: KARTS[i % 6].id, bot: true, skill: 0.3 + (i % 5) * 0.15,
+  id: `b${i}`, name: `Bot ${i}`, char: CHARACTERS[i % CHARACTERS.length].id, body: KARTS[i % 6].id, bot: true, skill: 0.3 + (i % 5) * 0.15,
 }));
 
 test('gare di soli bot su tutte le piste e arene', () => {

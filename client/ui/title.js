@@ -1,5 +1,5 @@
 // Titolo: logo sopra una gara dimostrativa di soli bot; se la macchina arranca resta la strada dei menu.
-import { C, W, H, rect, ease, kerb } from './kit.js';
+import { C, W, H, rect, chip, ease, kerb } from './kit.js';
 import { drawRoad } from './scenery.js';
 import { padWord } from './pad-art.js';
 import { buildDrivers, raceConfig } from '../game/setup.js';
@@ -64,6 +64,9 @@ export function createTitleScreen(app) {
         const msg = input.device === 'touch' || matchMedia('(pointer: coarse)').matches ? 'Tocca per iniziare' : input.device === 'pad' ? `Premi ${padWord('A', input.padKind)} per iniziare` : 'Premi Invio per iniziare';
         art.text(ctx, msg, W / 2, 198, { color: C.white, shadow: C.ink, align: 'center', font: 'big' });
       }
+      const by = 'Pets di Giulio Capecchi (Herdr Pets, MIT)', bw = Math.ceil(art.measure(by, { font: 'small' })) + 12;
+      chip(ctx, W - bw - 4, H - 40, bw, 14, 'rgba(21,15,43,.72)', 2);
+      art.text(ctx, by, W - 10, H - 37, { color: C.sand, shadow: null, align: 'right', font: 'small' });
       rect(ctx, 0, H - 20, W, 20, C.ink);
       kerb(ctx, 0, H - 22, W, 4, t * 40);
       art.text(ctx, 'Da soli, fino a 4 sullo stesso schermo o fino a 12 in LAN', W / 2, H - 13, { color: C.sand, shadow: null, align: 'center', font: 'small' });

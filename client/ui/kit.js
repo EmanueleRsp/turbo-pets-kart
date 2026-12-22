@@ -137,6 +137,10 @@ export function drawKart(ctx, art, set, i, cx, by, scale = 1) {
   ctx.drawImage(img, Math.round(cx - (sp.ax ?? sp.w / 2) * scale), Math.round(by - (sp.ay ?? sp.h) * scale), sp.w * scale, sp.h * scale);
 }
 
+/** Ritratto e kart di chi corre, con cappello e occhi scelti. `p`: {char, body, hat, eyes}. */
+export const face = (art, p, size) => art.portrait(p.char, size, p.hat, p.eyes);
+export const ride = (art, p, color) => art.kart(p.char, p.body, color, p.hat, p.eyes);
+
 export function shadowBlob(ctx, cx, y, w, color = 'rgba(12,8,28,.45)') {
   ctx.fillStyle = color;
   for (let r = -3; r <= 3; r++) { const hw = Math.round((w / 2) * Math.sqrt(1 - (r / 4) ** 2)); ctx.fillRect(Math.round(cx - hw), Math.round(y + r), hw * 2, 1); }

@@ -1,5 +1,5 @@
 // Menu principale su due livelli: prima con chi si gioca, poi la modalità.
-import { C, W, plate, board, drawKart, shadowBlob, wrapText, ease, kerb } from './kit.js';
+import { C, W, ride, plate, board, drawKart, shadowBlob, wrapText, ease, kerb } from './kit.js';
 import { createFocus } from './focus.js';
 import { roadAt } from './scenery.js';
 
@@ -38,7 +38,7 @@ export function createMainMenu(app) {
     /** `page`: 'solo' o 'local' per tornare all'elenco delle modalità, con `sel` già scelta. */
     enter({ page: to = 'main', sel } = {}) {
       input.seated = false;
-      sets = save.profile.picks.slice(0, 2).map((p) => art.kart(p.char, p.body));
+      sets = save.profile.picks.slice(0, 2).map((p) => ride(art, p));
       open(to, sel ?? (to === 'main' && PAGES.main.items.some((i) => i.id === nav.sel) ? nav.sel : undefined));
     },
     update(dt) {

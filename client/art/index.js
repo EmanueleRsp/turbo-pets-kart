@@ -10,6 +10,7 @@ import { buildGlider, buildRocket, buildBalloon, portraitBmp } from './extras.js
 import { buildGround, buildWall } from './ground.js';
 import { buildBackdrop } from './backdrop.js';
 import { createText, measure } from './font.js';
+import { hatOf, eyesOf } from './looks.js';
 import { logoBmp, cupBmp } from './ui.js';
 
 /** Fotogrammi al secondo delle entità animate. */
@@ -35,7 +36,8 @@ export function createArt() {
   const toCanvas = (s) => { let c = canvases.get(s); if (!c) canvases.set(s, (c = makeCanvas(s))); return c; };
 
   return {
-    kart: (char, body, color) => memo(`k|${char}|${body}|${color || ''}`, () => buildKart(char, body, color)),
+    /** hat ed eyes (HATS, EYES) facoltativi: mancanti o sconosciuti = nessun cappello e occhi normali. */
+    kart: (char, body, color, hat, eyes) => memo(`k|${char}|${body}|${color || ''}|${hatOf(hat)}|${eyesOf(eyes)}`, () => buildKart(char, body, color, hat, eyes)),
     /** t in secondi; per 'esplosione' è il tempo dalla nascita e l'ultimo fotogramma resta fermo. */
     entity(type, t = 0) {
       if (type === 'esplosione') { const l = fxFrames('esplosione'); return l[Math.max(0, Math.min(l.length - 1, Math.floor(t * FPS.esplosione)))]; }
@@ -52,13 +54,13 @@ export function createArt() {
     fx: (name) => fxFrames(name),
     glider: (char) => memo(`g|${char}`, () => buildGlider(char)),
     /** Razzo pilota con la testa del pilota: 24 angoli, stesso punto d'appoggio del kart. */
-    rocket: (char) => memo(`r|${char}`, () => buildRocket(char)),
+    rocket: (char, hat, eyes) => memo(`r|${char}|${hatOf(hat)}|${eyesOf(eyes)}`, () => buildRocket(char, hat, eyes)),
     balloon: (color) => memo(`b|${color}`, () => buildBalloon(color)),
     ground: (theme) => memo(`gr|${theme}`, () => buildGround(theme)),
     wall: (tex) => memo(`w|${tex}`, () => buildWall(tex)),
     backdrop: (theme) => memo(`bd|${theme}`, () => buildBackdrop(theme)),
     icon: (id, size = 24) => memo(`i|${id}|${size}`, () => makeCanvas(iconBmp(ITEM_IDS.includes(id) || OBJ[id] ? id : 'moneta', Math.max(6, Math.round(size))))),
-    portrait: (char, size = 32) => memo(`p|${char}|${size}`, () => makeCanvas(portraitBmp(char, Math.max(6, Math.round(size))))),
+    portrait: (char, size = 32, hat, eyes) => memo(`p|${char}|${size}|${hatOf(hat)}|${eyesOf(eyes)}`, () => makeCanvas(portraitBmp(char, Math.max(6, Math.round(size)), hat, eyes))),
     logo: () => memo('logo', () => makeCanvas(logoBmp())),
     cup: (id, rank) => memo(`c|${id}|${rank || 1}`, () => makeCanvas(cupBmp(id, rank || 1))),
     toCanvas,

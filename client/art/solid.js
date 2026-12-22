@@ -139,8 +139,9 @@ export const FRONT_LIGHT = [-0.46, 0.6, -0.66];
  * Rende le primitive in uno sprite. yaw in gradi: 0 = visto da dietro, crescente = il modello gira in senso orario.
  * floor: quota sotto la quale non si disegna niente (oggetti piantati nel terreno).
  * edge: salto di profondità (unità, predefinito sopra la pendenza di un piano orizzontale) che disegna un bordo interno. line: false = niente contorno esterno.
+ * sort: prima i solidi vicini, così ciò che resta nascosto si scarta subito; conviene ai modelli fitti e senza facce complanari, dove a parità vince il primo.
  */
-export function render(prims, { w, h, ax = w / 2, ay = h - 2, ppu = 2.4, yaw = 0, pitch = 20, light = DEF_LIGHT, edge = 3.9 / ppu, line = true, floor = -1e9, out }) {
+export function render(prims, { w, h, ax = w / 2, ay = h - 2, ppu = 2.4, yaw = 0, pitch = 20, light = DEF_LIGHT, edge = 3.9 / ppu, line = true, floor = -1e9, sort = false, out }) {
   const N = w * h;
   if (zb.length < N) { zb = new Float32Array(N); mb = new Uint16Array(N); lb = new Int8Array(N); }
   zb.fill(1e9, 0, N);
@@ -150,6 +151,8 @@ export function render(prims, { w, h, ax = w / 2, ay = h - 2, ppu = 2.4, yaw = 0
   // Vettore a metà fra luce e osservatore, per i riflessi.
   const hl = Math.hypot(Lx, Lu, Ld - 1), Hx = Lx / hl, Hu = Lu / hl, Hd = (Ld - 1) / hl;
   const inv = 1 / ppu;
+  let top = h, bot = -1, left = w, right = -1; // riquadro toccato: fuori da lì non c'è niente da contornare
+  if (sort) { const far = ({ c }) => c[0] * d0 + c[1] * d1 + c[2] * d2; prims = [...prims].sort((a, b) => far(a) - far(b)); }
   for (const p of prims) {
     const { A, c, half, planes, q, m, tex, lum } = p;
     const a0 = A[0] * r0 + A[3] * r1, a1 = A[1] * r0 + A[4] * r1, a2 = A[2] * r0 + A[5] * r1;
@@ -162,6 +165,9 @@ export function render(prims, { w, h, ax = w / 2, ay = h - 2, ppu = 2.4, yaw = 0
     const x0 = Math.max(0, Math.ceil((cX - ex) * ppu + ax - 0.5)), x1 = Math.min(w - 1, Math.floor((cX + ex) * ppu + ax - 0.5));
     const y0 = Math.max(0, Math.ceil(ay - (cU + eu) * ppu - 0.5)), y1 = Math.min(h - 1, Math.floor(ay - (cU - eu) * ppu - 0.5));
     if (x0 > x1 || y0 > y1) continue;
+    if (y0 < top) top = y0; if (y1 > bot) bot = y1; if (x0 < left) left = x0; if (x1 > right) right = x1;
+    // Il punto più vicino che il solido può avere: dove c'è già qualcosa più avanti non serve risolvere il raggio.
+    const near = cD - (q === 1 ? Math.hypot(e0 * hx, e1 * hy, e2 * hz) : Math.abs(e0) * hx + Math.abs(e1) * hy + Math.abs(e2) * hz) - 1e-6;
     // Luce e riflesso nel riferimento locale.
     const l0 = Lx * a0 + Lu * b0 + Ld * e0, l1 = Lx * a1 + Lu * b1 + Ld * e1, l2 = Lx * a2 + Lu * b2 + Ld * e2;
     const h0 = Hx * a0 + Hu * b0 + Hd * e0, h1 = Hx * a1 + Hu * b1 + Hd * e1, h2 = Hx * a2 + Hu * b2 + Hd * e2;
@@ -180,6 +186,7 @@ export function render(prims, { w, h, ax = w / 2, ay = h - 2, ppu = 2.4, yaw = 0
     for (let y = y0; y <= y1; y++) {
       const U = (ay - y - 0.5) * inv - cU;
       for (let x = x0, o = y * w + x0; x <= x1; x++, o++) {
+        if (zb[o] <= near) continue;
         const X = (x + 0.5 - ax) * inv - cX;
         let t0 = -1e6, t1 = 1e6, face = -1;
         const px = X * a0 + U * b0, py = X * a1 + U * b1, pz = X * a2 + U * b2;
@@ -230,7 +237,8 @@ export function render(prims, { w, h, ax = w / 2, ay = h - 2, ppu = 2.4, yaw = 0
     }
   }
   const px = out || new Uint32Array(N), big = edge * 3.2;
-  for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
+  top = Math.max(0, top - 1); bot = Math.min(h - 1, bot + 1); left = Math.max(0, left - 1); right = Math.min(w - 1, right + 1);
+  for (let y = top; y <= bot; y++) for (let x = left, o = y * w + left; x <= right; x++, o++) {
     const D = zb[o];
     if (D > 1e8) {
       if (!line) continue;

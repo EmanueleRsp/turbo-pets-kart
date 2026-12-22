@@ -154,6 +154,18 @@ test('con la grafica vera ogni tema si prepara e si disegna, stelle e aliante co
   }
 });
 
+test('aspetto: cappello e occhi del kart arrivano alla grafica in gara, sul podio, nel razzo e nella preparazione', async () => {
+  const asked = [], spy = { ...art, kart: (...a) => { asked.push(['kart', a[3], a[4]]); return art.kart(...a); }, rocket: (...a) => { asked.push(['rocket', a[1], a[2]]); return art.glider(a[0]); } };
+  const r = createRenderer(fakeCtx()), t = getTrack('prato'), s = t.starts[0], me = kart(0, { x: s.x, y: s.y, ang: s.ang, hat: 'crown', eyes: 'star' });
+  await r.loadTrack(t, spy);
+  const shoot = (mode, o) => { asked.length = 0; r.render({ tick: 0, time: 0, phase: 'racing', countdown: 0, karts: [{ ...me, ...o }], entities: [], boxes: [], coinsT: [], race: null }, [{ kartIdx: 0, x: 0, y: 0, w: 480, h: 270, mode }], 1 / 60); return asked.map((a) => a.join()); };
+  assert.deepEqual(shoot('chase', {}), ['kart,crown,star']);
+  assert.deepEqual(shoot('chase', { hat: 'wizard' }), ['kart,wizard,star'], 'cambiare cappello cambia sprite');
+  assert.deepEqual(shoot('podium', { hat: 'halo' }), ['kart,halo,star']);
+  assert.ok(shoot('chase', { bulletT: 50 }).includes('rocket,crown,star'));
+  asked.length = 0; r.warm([{ char: 'oca', body: 'moto', hat: 'beanie', eyes: 'ring' }]);
+  assert.deepEqual(asked.map((a) => a.join()), ['kart,beanie,ring', 'rocket,beanie,ring']);
+});
 test('scatole e monete prese spariscono e ricrescono negli ultimi istanti prima del ritorno', async () => {
   const { r, ctx, track, k } = await setup('prato');
   const b = track.boxes[0], me = { ...k, x: b.x - 150, y: b.y, ang: 0 }, tick = 1000;

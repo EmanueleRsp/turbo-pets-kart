@@ -1,6 +1,6 @@
 // Il linguaggio tra client e server: tipi di messaggio, limiti e convalida. Il server non si fida di nulla che arriva;
 // il client usa le stesse funzioni per mostrare subito ciò che il server accetterà.
-import { CHARACTERS, KARTS, TRACKS, ARENAS, CUPS, MAX_KARTS, packInput, unpackInput } from '../constants.js';
+import { CHARACTERS, KARTS, HATS, EYES, TRACKS, ARENAS, CUPS, MAX_KARTS, packInput, unpackInput } from '../constants.js';
 import { ByteWriter, ByteReader } from './bytes.js';
 
 export const PROTOCOL = 1;
@@ -61,6 +61,8 @@ export function cleanName(v) {
 }
 export const cleanChar = (v, def = CHARACTERS[0].id) => (has(CHARACTERS, v) ? v : def);
 export const cleanBody = (v, def = KARTS[0].id) => (has(KARTS, v) ? v : def);
+export const cleanHat = (v, def = '') => (has(HATS, v) ? v : def);
+export const cleanEyes = (v, def = 'dot') => (has(EYES, v) ? v : def);
 
 /** Testo JSON → messaggio, o null se non è un oggetto con `t`. */
 export function parseMessage(text) {

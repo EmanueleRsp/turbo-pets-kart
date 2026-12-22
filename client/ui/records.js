@@ -1,5 +1,5 @@
 // Bacheca: trofei per coppa e cilindrata, tempi migliori per pista.
-import { C, W, board, chip, plate, rect, star, ease, RANK_COLORS } from './kit.js';
+import { C, W, face, board, chip, plate, rect, star, ease, RANK_COLORS } from './kit.js';
 import { drawVeil } from './scenery.js';
 import { createFocus } from './focus.js';
 import { drawMap } from './track-art.js';
@@ -45,7 +45,7 @@ export function createRecords(app) {
         art.text(ctx, l, x + 68, ty, { color: C.lilac, shadow: null, font: 'small' });
         art.text(ctx, fmtTime(r?.ticks), x + 172, ty, { color: r ? C.cream : C.grey, shadow: null, align: 'right', font: 'small' });
       });
-      if (rec.total) ctx.drawImage(art.portrait(rec.total.char, 32), x + 188, y + 6 + inn, 32, 32);
+      if (rec.total) ctx.drawImage(face(art, rec.total, 32), x + 188, y + 6 + inn, 32, 32);
     });
   }
 

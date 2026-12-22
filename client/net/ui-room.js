@@ -1,7 +1,7 @@
 // La stanza: chi c'è, dove si entra, cosa si corre. E, tra una gara e l'altra, i risultati e la classifica di coppa.
 import { TRACKS, ARENAS, CUPS, MAX_KARTS } from '/shared/constants.js';
 import { NET_MODES, NET_CC, NET_SKILLS, STAGE } from '/shared/net/protocol.js';
-import { C, W, plate, board, rect, chip, wrapText, ease, RANK_COLORS } from '../ui/kit.js';
+import { C, W, face, plate, board, rect, chip, wrapText, ease, RANK_COLORS } from '../ui/kit.js';
 import { createFocus } from '../ui/focus.js';
 import { drawMap, themeOf, nameOf } from '../ui/track-art.js';
 import { drawSignal, drawCrown, drawTick, drawEye, drawQr } from './ui-parts.js';
@@ -54,7 +54,7 @@ export function createRoomView({ art, input, audio, chrome, act }) {
       const sel = can && nav.zone(`m:${m.id}`, LEFT.x + 4, y, LEFT.w - 8, h);
       chip(ctx, LEFT.x + 4, y, LEFT.w - 8, h, sel ? C.yellow : mine ? C.violet : i % 2 ? '#2a1f52' : C.plum, 2);
       const ink = sel ? C.ink : m.on ? C.cream : C.grey;
-      ctx.drawImage(art.portrait(m.char, 16), 0, 1, 16, h, LEFT.x + 8, y, 16, h);
+      ctx.drawImage(face(art, m, 16), 0, 1, 16, h, LEFT.x + 8, y, 16, h);
       art.text(ctx, m.name, LEFT.x + 29, y + ty, { color: ink, shadow: null, font: 'small' });
       const rx = LEFT.x + LEFT.w;
       if (sel) { art.text(ctx, 'togli', rx - 12, y + ty, { color: C.wine, shadow: null, align: 'right', font: 'small' }); return; }
@@ -148,7 +148,7 @@ export function createRoomView({ art, input, audio, chrome, act }) {
     const m = room.members.find((x) => x.id === me), y = 222, x = RIGHT.x, h = 27;
     if (!m) return;
     const others = room.members.filter((o) => !o.spect && o.on && o.id !== room.host), waiting = others.filter((o) => !o.ready).length;
-    chrome.button(ctx, nav, 'profile', 'Pilota', x, y, 60, h);
+    chrome.button(ctx, nav, 'profile', 'Pet', x, y, 60, h);
     chrome.button(ctx, nav, 'spect', m.spect ? 'Gioca' : 'Guarda', x + 64, y, 60, h);
     if (host) chrome.button(ctx, nav, 'start', waiting ? `Via (${others.length - waiting}/${others.length})` : 'Via!', x + 128, y, 106, h, { font: 'big', color: waiting ? C.lilac : C.green });
     else if (!m.spect) chrome.button(ctx, nav, 'ready', m.ready ? 'Pronto!' : 'Sei pronto?', x + 128, y, 106, h, { font: m.ready ? 'big' : 'small', color: m.ready ? C.green : C.orange });
@@ -162,7 +162,7 @@ export function createRoomView({ art, input, audio, chrome, act }) {
     wrapText(art, text, RIGHT.w - 24, { font: 'small' }).forEach((l, i) => art.text(ctx, l, x + RIGHT.w / 2, 116 + i * 12, { color: C.cream, shadow: null, align: 'center', font: 'small' }));
     const id = TRACKS.concat(ARENAS).find((k) => k.name === room.race?.name)?.id;
     if (id) { rect(ctx, x + 62, 152, 110, 58, C.ink); drawMap(ctx, id, x + 63, 153, 108, 56, { t: t * 1.5 }); }
-    chrome.button(ctx, nav, 'profile', 'Pilota', x, y, 60, 27);
+    chrome.button(ctx, nav, 'profile', 'Pet', x, y, 60, 27);
     if (host) chrome.button(ctx, nav, 'stop', 'Ferma', x + 64, y, 60, 27);
     chrome.button(ctx, nav, 'watch', racing ? 'Rientra' : 'Guarda', x + (host ? 128 : 64), y, host ? 106 : 170, 27, { font: 'big', color: C.green });
   }
@@ -178,7 +178,7 @@ export function createRoomView({ art, input, audio, chrome, act }) {
       chip(ctx, rx + 3, y + 2, 20, 10, i < 3 ? RANK_COLORS[i] : C.ink, 1);
       const ink = mine ? C.ink : C.cream;
       art.text(ctx, String(i + 1), rx + 13.5, y + 3, { color: i < 3 ? C.ink : C.cream, shadow: null, align: 'center', font: 'small' });
-      ctx.drawImage(art.portrait(d.char, 16), 0, 1, 16, 14, rx + 28, y, 16, 14);
+      ctx.drawImage(face(art, d, 16), 0, 1, 16, 14, rx + 28, y, 16, 14);
       art.text(ctx, d.name, rx + 50, y + 3, { color: ink, shadow: null, font: 'small' });
       if (d.bot) art.text(ctx, 'bot', rx + 170, y + 3, { color: C.lilac, shadow: null, font: 'small' });
       const right = rx + w - 10;

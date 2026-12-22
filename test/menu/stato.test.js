@@ -6,21 +6,21 @@ const { createCup } = await import('../../client/game/cup.js');
 const { buildDrivers, raceConfig, gridLast, humanIdxs, CLASSES, PLAYER_COLORS, battleBots } = await import('../../client/game/setup.js');
 const { fmtTime, fmtDelta } = await import('../../client/game/format.js');
 const { mergeKeys, assignKey, DEFAULT_KEYS, RESERVED, ACTIONS, keyName } = await import('../../client/game/keymap.js');
-const { CHARACTERS, KARTS, POINTS, MODE } = await import('../../shared/constants.js');
+const { CHARACTERS, KARTS, HATS, EYES, POINTS, MODE } = await import('../../shared/constants.js');
 
 const memory = (init = {}) => { const m = new Map(Object.entries(init)); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) }; };
-const KEY = 'turbo-pixel-kart:v1';
-const four = [{ char: 'gatto', body: 'classico' }, { char: 'rana', body: 'bolla' }, { char: 'robot', body: 'freccia' }, { char: 'volpe', body: 'moto' }];
-const picks = [{ char: 'gatto', body: 'classico' }, { char: 'rana', body: 'bolla' }];
+const KEY = 'turbo-pets-kart:v1';
+const four = [{ char: 'gatto', body: 'classico' }, { char: 'coniglio', body: 'bolla' }, { char: 'robot', body: 'freccia' }, { char: 'fungo', body: 'moto' }];
+const picks = [{ char: 'gatto', body: 'classico' }, { char: 'coniglio', body: 'bolla' }];
 
 test('i salvataggi sopravvivono a un giro completo', () => {
   const st = memory(), a = createSave(st);
   a.options.music = 0.3; a.profile.cc = '200'; a.set('nome', 'Lia');
-  a.addTime('prato', '100', { total: 5000, lap: 1600, char: 'rana', body: 'moto' });
+  a.addTime('prato', '100', { total: 5000, lap: 1600, char: 'coniglio', body: 'moto' });
   a.addTrophy('saetta', 'specchio', { rank: 2, stars: 0, points: 40 });
   const b = createSave(st);
   assert.equal(b.options.music, 0.3); assert.equal(b.profile.cc, '200'); assert.equal(b.get('nome'), 'Lia');
-  assert.deepEqual(b.record('prato', '100').total, { ticks: 5000, char: 'rana', body: 'moto' });
+  assert.deepEqual(b.record('prato', '100').total, { ticks: 5000, char: 'coniglio', body: 'moto', hat: '', eyes: 'dot' });
   assert.equal(b.trophy('saetta', 'specchio').rank, 2);
 });
 
@@ -36,14 +36,31 @@ test('dati rovinati o di altre versioni non fanno danni', () => {
 
 test('i salvataggi di quando si giocava al massimo in due si caricano ancora', () => {
   for (const players of [1, 2]) {
-    const old = { v: 1, options: { music: 0.4, pads: ['1', 'no'] }, profile: { picks: [{ char: 'orso', body: 'carro' }, { char: 'polpo', body: 'moto' }], players, cc: '150', bots: 7 }, trophies: { 'saetta:100': { rank: 1, stars: 2, points: 55 } } };
+    const old = { v: 1, options: { music: 0.4, pads: ['1', 'no'] }, profile: { picks: [{ char: 'capibara', body: 'carro' }, { char: 'polpo', body: 'moto' }], players, cc: '150', bots: 7 }, trophies: { 'saetta:100': { rank: 1, stars: 2, points: 55 } } };
     const st = memory({ [KEY]: JSON.stringify(old) }), s = createSave(st);
-    assert.deepEqual(s.profile.picks.slice(0, 2), old.profile.picks); assert.equal(s.profile.picks.length, 4);
+    assert.deepEqual(s.profile.picks.slice(0, 2), old.profile.picks.map((p) => ({ ...p, hat: '', eyes: 'dot' }))); assert.equal(s.profile.picks.length, 4);
     for (const p of s.profile.picks) assert.ok(CHARACTERS.some((c) => c.id === p.char) && KARTS.some((k) => k.id === p.body));
     assert.deepEqual([s.options.music, s.profile.cc, s.profile.bots, s.trophy('saetta', '100').stars], [0.4, '150', 7, 2]);
-    s.profile.picks[3] = { char: 'rana', body: 'bolla' }; s.persist();
-    assert.deepEqual(createSave(st).profile.picks[3], { char: 'rana', body: 'bolla' });
+    s.profile.picks[3] = { char: 'coniglio', body: 'bolla', hat: 'wizard', eyes: 'swirl' }; s.persist();
+    assert.deepEqual(createSave(st).profile.picks[3], { char: 'coniglio', body: 'bolla', hat: 'wizard', eyes: 'swirl' });
   }
+});
+
+test('cappello e occhi: valori sconosciuti tornano normali, i record li conservano', () => {
+  const s = createSave(memory({ [KEY]: JSON.stringify({ v: 1, profile: { picks: [{ char: 'oca', body: 'moto', hat: 'fez', eyes: 7 }] } }) }));
+  assert.deepEqual(s.profile.picks[0], { char: 'oca', body: 'moto', hat: '', eyes: 'dot' });
+  s.addTime('neon', '50', { total: 900, lap: 280, char: 'oca', body: 'moto', hat: 'halo', eyes: 'star' });
+  assert.deepEqual([s.record('neon', '50').total.hat, s.record('neon', '50').lap.eyes], ['halo', 'star']);
+});
+
+test('bot: pets tutti diversi, aspetto ripetibile dal seme e quasi sempre sobrio', () => {
+  let plain = 0, dots = 0, n = 0;
+  for (let seed = 1; seed < 200; seed++) {
+    const make = () => buildDrivers({ picks: four, players: 1 + (seed % 4), bots: 11, seed }), d = make();
+    assert.deepEqual(d, make()); assert.equal(new Set(d.map((x) => x.char)).size, 12);
+    for (const b of d.filter((x) => x.bot)) { assert.ok(HATS.some((h) => h.id === b.hat) && EYES.some((e) => e.id === b.eyes)); n++; plain += b.hat === ''; dots += b.eyes === 'dot'; }
+  }
+  assert.ok(plain / n > 0.55 && plain / n < 0.75 && dots / n > 0.65 && dots / n < 0.85, `${plain} e ${dots} su ${n}`);
 });
 
 test('senza spazio o senza permessi il gioco va avanti', () => {
@@ -80,7 +97,7 @@ test('griglia: 12 kart, nomi e identificativi unici, umani in fondo', () => {
 });
 
 test('stesso pilota per più giocatori: colori e nomi diversi, senza sosia tra i bot', () => {
-  for (const chars of [['orso', 'orso', 'orso', 'orso'], ['orso', 'rana', 'orso', 'rana'], ['gatto', 'orso', 'gatto', 'gatto']]) for (let seed = 1; seed < 20; seed++) {
+  for (const chars of [['capibara', 'capibara', 'capibara', 'capibara'], ['capibara', 'coniglio', 'capibara', 'coniglio'], ['gatto', 'capibara', 'gatto', 'gatto']]) for (let seed = 1; seed < 20; seed++) {
     const d = buildDrivers({ picks: chars.map((char) => ({ char, body: 'moto' })), players: 4, bots: 11, seed });
     assert.equal(new Set(d.map((x) => `${x.char}/${x.color || ''}`)).size, d.length); assert.equal(new Set(d.map((x) => x.name)).size, d.length);
     assert.ok(d.length === 12, `${d.length} kart`);

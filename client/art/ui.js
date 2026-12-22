@@ -1,5 +1,5 @@
 // Marchio e coppe.
-import { bmp, set, get, poly, rect, hex, mix, shade, trim } from './pix.js';
+import { bmp, set, get, poly, rect, ellipse, hex, mix, shade, trim } from './pix.js';
 import { mat, Model, bake, render, FRONT_LIGHT } from './solid.js';
 import { star } from './objects.js';
 
@@ -11,14 +11,12 @@ const L = {
   B: [[[0, 0], [7.6, 0], [9.6, 1.9], [9.6, 4.4], [8.4, 5.8], [10, 7.4], [10, 10], [8, 12], [0, 12]], [[3.5, 2.7], [3.5, 4.7], [5.8, 4.7], [6.3, 4.2], [6.3, 3.2], [5.8, 2.7]], [[3.5, 7.2], [3.5, 9.3], [6, 9.3], [6.6, 8.8], [6.6, 7.7], [6, 7.2]]],
   O: [[[2.6, 0], [7.4, 0], [10, 2.6], [10, 9.4], [7.4, 12], [2.6, 12], [0, 9.4], [0, 2.6]], [[4.1, 3], [3.5, 3.6], [3.5, 8.4], [4.1, 9], [5.9, 9], [6.5, 8.4], [6.5, 3.6], [5.9, 3]]],
   P: [[[0, 0], [7.6, 0], [10, 2.3], [10, 6], [7.6, 8.3], [3.5, 8.3], [3.5, 12], [0, 12]], [[3.5, 2.8], [3.5, 5.5], [6, 5.5], [6.6, 4.9], [6.6, 3.4], [6, 2.8]]],
-  I: [[[0, 0], [3.6, 0], [3.6, 12], [0, 12]]],
-  X: [[[0, 0], [4, 0], [5, 3], [6, 0], [10, 0], [7.2, 6], [10, 12], [6, 12], [5, 9], [4, 12], [0, 12], [2.8, 6]]],
+  S: [[[2.2, 0], [9.4, 0], [9.4, 3], [4, 3], [3.5, 3.5], [3.5, 4.1], [4, 4.6], [7.6, 4.6], [10, 6.8], [10, 9.8], [7.8, 12], [0.4, 12], [0.4, 9], [6, 9], [6.5, 8.5], [6.5, 7.9], [6, 7.4], [2.4, 7.4], [0, 5.2], [0, 2.2]]],
   E: [[[0, 0], [9, 0], [9, 3], [3.5, 3], [3.5, 4.6], [8, 4.6], [8, 7.4], [3.5, 7.4], [3.5, 9], [9, 9], [9, 12], [0, 12]]],
-  L: [[[0, 0], [3.5, 0], [3.5, 9], [9, 9], [9, 12], [0, 12]]],
   K: [[[0, 0], [3.5, 0], [3.5, 4.4], [6, 0], [10, 0], [6.7, 5.7], [10.2, 12], [6.2, 12], [3.5, 7.4], [3.5, 12], [0, 12]]],
   A: [[[3, 0], [7, 0], [10.4, 12], [6.8, 12], [6.3, 9.8], [3.7, 9.8], [3.2, 12], [-0.4, 12]], [[5, 3.6], [4.2, 7.2], [5.8, 7.2]]],
 };
-const widthOf = (ch) => (ch === 'I' ? 3.6 : 'EL'.includes(ch) ? 9 : 10);
+const widthOf = (ch) => (ch === 'E' ? 9 : 10);
 /** Maschera di una parola inclinata: 1 dove c'è lettera. */
 function word(str, sx, sy, slant, gap) {
   const total = [...str].reduce((a, c) => a + widthOf(c) + gap, -gap), w = Math.ceil(total * sx + slant * 12 * sy) + 4, h = Math.ceil(12 * sy) + 2, m = bmp(w, h);
@@ -43,7 +41,14 @@ function stamp(b, m, x0, y0, { bands, edge, side, depth, light }) {
     set(b, x0 + x, y0 + y, c);
   }
 }
-/** Marchio 252×112 circa: TURBO in corsa su una fascia a scacchi, PIXEL KART sotto. */
+/** Impronta di zampa centrata in (x, y): cuscinetto e quattro dita, con contorno scuro e filo di luce. */
+function paw(b, x, y, k, col, light) {
+  const pads = [[0, 3.2, 5, 4], [-2.6, 4.6, 2.8, 2.6], [2.6, 4.6, 2.8, 2.6], [-6.4, -1.6, 2.1, 2.7], [-2.4, -4.8, 2.1, 2.9], [2.4, -4.8, 2.1, 2.9], [6.4, -1.6, 2.1, 2.7]];
+  for (const [u, v, rx, ry] of pads) ellipse(b, x + u * k, y + v * k + 1, rx * k + 2.4, ry * k + 2.6, '#150f2b');
+  for (const [u, v, rx, ry] of pads) ellipse(b, x + u * k, y + v * k, rx * k, ry * k, col);
+  for (const [u, v, rx, ry] of [pads[0], ...pads.slice(3)]) ellipse(b, x + (u - rx * 0.25) * k, y + (v - ry * 0.35) * k, rx * k * 0.45, ry * k * 0.35, light);
+}
+/** Marchio 252×112 circa: TURBO in corsa su una fascia a scacchi, PETS KART sotto, con un'impronta fra le due parole. */
 export function logoBmp() {
   const b = bmp(300, 140);
   // Scie di velocità alle spalle della scritta.
@@ -54,9 +59,10 @@ export function logoBmp() {
   poly(b, [[20, top - 3], [286, top - 3 - 266 * K], [278, top + H + 3 - 258 * K], [12, top + H + 3]], '#150f2b');
   poly(b, [[24, top], [282, top - 258 * K], [275, top + H - 251 * K], [17, top + H]], (x, y) => { const v = y - top + (x - 20) * K, r = v < 8 ? Math.floor(v / 4) : v >= H - 8 ? Math.floor((v - H + 8) / 4) : -1; return r < 0 ? mid : cols[(Math.floor((x + v * 0.2) / 4) + r) & 1]; });
   stamp(b, t, 48, 12, { bands: ['#fff27a', '#ffd83a', '#ffb224', '#ff7e22', '#f0482c'], edge: '#150f2b', side: '#8f1d3f', depth: 6, light: '#fffbe0' });
-  const p = word('PIXEL', 2.1, 2.1, 0.2, 1.4), k = word('KART', 2.1, 2.1, 0.2, 1.4);
+  const p = word('PETS', 2.1, 2.1, 0.2, 1.4), k = word('KART', 2.1, 2.1, 0.2, 1.4);
   stamp(b, p, 40, 89, { bands: ['#dffcff', '#8aeef8', '#3fc4f0', '#2f8ae8'], edge: '#150f2b', side: '#1e3f98', depth: 3, light: '#ffffff' });
   stamp(b, k, 158, 84, { bands: ['#ffe0f0', '#ff9ac8', '#ff5a94', '#e8354a'], edge: '#150f2b', side: '#8f1d3f', depth: 3, light: '#ffffff' });
+  paw(b, 146, 101, 1.25, '#ffd83a', '#fffbe0');
   // Scintille a croce sugli spigoli.
   for (const [x, y, r] of [[252, 15, 6], [60, 70, 4], [248, 84, 4]]) for (let q = -r; q <= r; q++) { const c = hex(Math.abs(q) < r * 0.5 ? '#ffffff' : '#fff27a'); set(b, x + q, y, c); set(b, x, y + q, c); if (Math.abs(q) < 2) { set(b, x + q, y + 1, c); set(b, x + q, y - 1, c); } }
   return trim(b);

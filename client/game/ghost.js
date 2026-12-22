@@ -34,10 +34,10 @@ export function createRecorder() {
       }
       if (kart.finished) done = true;
     },
-    pack({ char, body, total }) {
+    pack({ char, body, hat = '', eyes = 'dot', total }) {
       const u16 = Uint16Array.from(data), bytes = new Uint8Array(u16.length * 2);
       for (let i = 0; i < u16.length; i++) { bytes[i * 2] = u16[i] & 255; bytes[i * 2 + 1] = u16[i] >> 8; }
-      return { v: VERSION, step: STEP, char, body, total, data: toBase64(bytes) };
+      return { v: VERSION, step: STEP, char, body, hat, eyes, total, data: toBase64(bytes) };
     },
     reset() { data = []; done = false; },
   };
@@ -55,7 +55,7 @@ export function createGhost(packed) {
   let hint = 0;
 
   return {
-    char: packed.char, body: packed.body, total: packed.total,
+    char: packed.char, body: packed.body, hat: packed.hat, eyes: packed.eyes, total: packed.total,
     /** Stato al tick `t` (anche frazionario) dal via. */
     at(t) {
       const f = clamp(t / packed.step, 0, n - 1), i = Math.min(n - 2, Math.floor(f)), k = f - i;

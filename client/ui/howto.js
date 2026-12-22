@@ -1,5 +1,5 @@
 // Come si gioca: comandi (con i tasti scelti davvero), tecniche, oggetti, battaglia e rete.
-import { C, W, board, chip, rect, plate, ease, wrapText, drawKart } from './kit.js';
+import { C, W, ride, board, chip, rect, plate, ease, wrapText, drawKart } from './kit.js';
 import { drawVeil } from './scenery.js';
 import { createFocus } from './focus.js';
 import { keycap, capWidth } from './chrome.js';
@@ -141,7 +141,7 @@ export function createHowto(app) {
   return {
     music: 'menu',
     /** `page`: scheda da aprire; `from`: schermata a cui tornare. */
-    enter({ page: want = 'keys', from: back = 'main' } = {}) { t = 0; from = back; page = PAGES.findIndex(([id]) => id === want); nav.sel = `p:${page}`; const p = save.profile.picks[0]; set = art.kart(p.char, p.body); scene.set('giorno'); },
+    enter({ page: want = 'keys', from: back = 'main' } = {}) { t = 0; from = back; page = PAGES.findIndex(([id]) => id === want); nav.sel = `p:${page}`; const p = save.profile.picks[0]; set = ride(art, p); scene.set('giorno'); },
     update(dt) {
       t += dt;
       const ev = nav.update();

@@ -279,7 +279,7 @@ export function createRenderer(ctx) {
     project,
     /** Meno movimento: niente scosse della visuale né lampi a tutto schermo. */
     setCalm(on) { calm = !!on; },
-    /** Prepara gli sprite dei kart ({char, body, color}) durante il caricamento. */
+    /** Prepara gli sprite dei kart ({char, body, color, hat, eyes}) durante il caricamento. */
     warm: (players) => painter.warm(players),
     stats,
   };

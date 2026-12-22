@@ -21,6 +21,9 @@ const TIPS = [
   'Il megafono è l\'unica difesa dalla corona.',
   'Nelle zone antigravità urtare gli altri dà velocità.',
   'Il fantasmino ruba un oggetto e ti rende intoccabile.',
+  'Cappello e occhi non cambiano la guida. Lo stile sì.',
+  'I pets non fanno rebase: chi resta indietro spinge.',
+  'Derapare in curva non è un bug: è una funzione.',
 ];
 
 export function createRaceScreen(app) {

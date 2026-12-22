@@ -2,7 +2,7 @@
 // in coppa tra una gara e l'altra ci sono i risultati.
 import { randomBytes } from 'node:crypto';
 import { MODE, TICK, MAX_KARTS, TRACKS, ARENAS, CUPS } from '../shared/constants.js';
-import { STAGE, LIMITS, CLOSE, PROTOCOL, DEFAULT_SETTINGS, mergeSettings, cleanName, cleanChar, cleanBody } from '../shared/net/protocol.js';
+import { STAGE, LIMITS, CLOSE, PROTOCOL, DEFAULT_SETTINGS, mergeSettings, cleanName, cleanChar, cleanBody, cleanHat, cleanEyes } from '../shared/net/protocol.js';
 import { makeBots, paint, gridOrder, addPoints } from '../shared/net/roster.js';
 import { Match } from './match.js';
 import { createTicker } from './ticker.js';
@@ -47,7 +47,7 @@ export class Room {
       // Il posto tenuto a chi è caduto non deve lasciare fuori chi c'è davvero.
       if (this.members.size >= LIMITS.clients) { const gone = [...this.members.values()].find((o) => !o.conn && o.seat < 0); if (gone) this.forget(gone); }
       if (this.members.size >= LIMITS.clients) { conn.close(CLOSE.FULL); return null; }
-      m = { id: this.nextId++, token: randomBytes(16).toString('hex'), name: '', char: '', body: '', ready: false, spect: false, seat: -1, loaded: 0, conn: null, graceTimer: null };
+      m = { id: this.nextId++, token: randomBytes(16).toString('hex'), name: '', char: '', body: '', hat: '', eyes: 'dot', ready: false, spect: false, seat: -1, loaded: 0, conn: null, graceTimer: null };
       this.members.set(m.id, m);
       this.byToken.set(m.token, m);
       m.spect = this.players().length >= MAX_KARTS;
@@ -67,6 +67,7 @@ export class Room {
     m.name = this.freeName(cleanName(msg.name) || m.name || `Pilota ${m.id}`, m);
     m.char = cleanChar(msg.char, m.char || undefined);
     m.body = cleanBody(msg.body, m.body || undefined);
+    m.hat = cleanHat(msg.hat, m.hat); m.eyes = cleanEyes(msg.eyes, m.eyes);
   }
   freeName(name, self) {
     const taken = new Set([...this.members.values()].filter((o) => o !== self).map((o) => o.name.toLowerCase()));
@@ -162,7 +163,7 @@ export class Room {
     const { settings: s, cup } = this, seed = (this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0) || 1;
     const humans = this.players().slice(0, MAX_KARTS);
     if (!humans.length) { this.toLobby(); return; }
-    const people = humans.map((m) => ({ id: `u${m.id}`, name: m.name, char: m.char, body: m.body, bot: false }));
+    const people = humans.map((m) => ({ id: `u${m.id}`, name: m.name, char: m.char, body: m.body, hat: m.hat, eyes: m.eyes, bot: false }));
     const bots = makeBots({ humans: people, fill: s.fill, skill: s.skill, seed, keep: cup?.bots });
     if (cup) cup.bots = bots;
     // Prima i colori e poi la griglia: in coppa la griglia cambia a ogni gara, la livrea no.
@@ -248,7 +249,7 @@ export class Room {
       rows: match.order().map((i, n) => {
         const k = karts[i], p = players[i];
         return {
-          id: p.id, name: p.name, char: p.char, color: p.color, bot: p.bot, rank: n + 1, score: k.score || 0,
+          id: p.id, name: p.name, char: p.char, hat: p.hat, eyes: p.eyes, color: p.color, bot: p.bot, rank: n + 1, score: k.score || 0,
           gap: k.finished && Number.isFinite(go) ? Math.max(0, k.finishTick - go) : null,
           best: k.lapTimes?.length ? Math.min(...k.lapTimes) : null,
         };
@@ -300,7 +301,7 @@ export class Room {
       t: 'room', stage: this.stage, host: this.hostId, settings: this.settings,
       left: this.stageEnds ? Math.max(0, Math.round((this.stageEnds - performance.now()) / 1000)) : 0,
       members: [...this.members.values()].map((m) => ({
-        id: m.id, name: m.name, char: m.char, body: m.body, ready: m.ready, spect: m.spect, on: !!m.conn, racing: m.seat >= 0,
+        id: m.id, name: m.name, char: m.char, body: m.body, hat: m.hat, eyes: m.eyes, ready: m.ready, spect: m.spect, on: !!m.conn, racing: m.seat >= 0,
         ping: m.conn ? Math.round(m.conn.ping || 0) : -1,
       })),
       race: this.raceInfo, raceId: this.match ? this.raceId : 0, results: this.results,

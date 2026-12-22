@@ -1,6 +1,6 @@
 // Minimappa: il tracciato dalla linea centrale (o la pianta dell'arena dalla griglia) e i piloti sopra.
 import { SURF, GRID, CELL } from '/shared/constants.js';
-import { C, chip } from '../kit.js';
+import { C, chip, face } from '../kit.js';
 import { INK } from './lettering.js';
 import { colorOf } from './layout.js';
 
@@ -89,7 +89,7 @@ export function drawMinimap(ctx, art, map, L, frame, order, locals, me, time, co
     const [a, b] = pos(k), h = s >> 1;
     chip(ctx, a - h - 1, b - h - 1, s + 2, s + 2, INK, 3);
     chip(ctx, a - h, b - h, s, s, idx === me && blink ? C.white : locals.length > 1 ? colors[locals.indexOf(idx)] || C.lilac : C.amber, 3);
-    ctx.drawImage(art.portrait(k.char, s - 2), a - h + 1, b - h + 1, s - 2, s - 2);
+    ctx.drawImage(face(art, k, s - 2), a - h + 1, b - h + 1, s - 2, s - 2);
     if (idx === order[0] && order.length > 2 && frame.phase !== 'countdown') crown(ctx, a, b - h - 3);
   }
 }

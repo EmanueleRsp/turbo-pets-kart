@@ -1,7 +1,7 @@
 // Banco di prova: 12 kart su una pista vera, in posa o in gara simulata.
 // ?track=prato &at=0.2 (frazione di giro) &pose=drift|boost|star|glide|ghost|bullet|spin|tumble|squash|shrink|held|orbit|battle|items|fall|carry|trick
-// &split=1 &mode=orbit|flyover|podium &t=0.5 &look=1 &mirror=1 &art=fake &off=0.4 (fuori centro) &dir=0.5 (radianti) &race=1 (simulazione vera) &speed=0 (fermo) &names=1
-import { CHARACTERS, KARTS } from '/shared/constants.js';
+// &split=1 &mode=orbit|flyover|podium &t=0.5 &look=1 &mirror=1 &art=fake &off=0.4 (fuori centro) &dir=0.5 (radianti) &race=1 (simulazione vera) &speed=0 (fermo) &names=1 &bare=1 (senza cappelli)
+import { CHARACTERS, KARTS, HATS, EYES } from '/shared/constants.js';
 import { getTrack } from '/shared/track/index.js';
 import { createRenderer } from '/render/renderer.js';
 import { createFakeArt } from './fake-art.js';
@@ -18,7 +18,7 @@ const renderer = createRenderer(ctx);
 await renderer.loadTrack(track, art);
 const t2 = performance.now();
 const N = num('n', 12), path = track.path || [], pose = Q.get('pose') || '';
-const players = Array.from({ length: N }, (_, i) => ({ id: 'p' + i, name: ['Ada', 'Bruno', 'Càrola', 'Dino'][i % 4] + i, char: CHARACTERS[i % 8].id, body: KARTS[i % 6].id, bot: !(Q.has('names') || i === 0), skill: 0.4 + i * 0.05 }));
+const players = Array.from({ length: N }, (_, i) => ({ id: 'p' + i, name: ['Ada', 'Bruno', 'Càrola', 'Dino'][i % 4] + i, char: CHARACTERS[i % CHARACTERS.length].id, body: KARTS[i % 6].id, hat: Q.has('bare') ? '' : HATS[1 + (i % 7)].id, eyes: EYES[i % 6].id, bot: !(Q.has('names') || i === 0), skill: 0.4 + i * 0.05 }));
 renderer.warm?.(players);
 console.log(`pista ${(t1 - t0) | 0} ms, preparazione ${(t2 - t1) | 0} ms, sprite ${(performance.now() - t2) | 0} ms`);
 

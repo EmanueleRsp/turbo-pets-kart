@@ -32,7 +32,7 @@ test('le combinazioni pilota+kart stanno entro il 7% di velocità massima', () =
 
 test('un kart da accelerazione scatta meglio, uno da velocità arriva più in alto', () => {
   const sprint = (char, body) => { const [r, k] = ready({ cc: 150, players: [player(0, { char, body })] }); run(r, 45, GAS); const early = k.speed; run(r, 500, GAS, () => { k.x = 1500; }); return [early, k.speed]; };
-  const [a0, a1] = sprint('rana', 'bolla'), [b0, b1] = sprint('robot', 'freccia');
+  const [a0, a1] = sprint('axolotl', 'bolla'), [b0, b1] = sprint('robot', 'freccia');
   assert.ok(a0 > b0 * 1.15 && b1 > a1 * 1.05);
 });
 

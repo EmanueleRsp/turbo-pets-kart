@@ -67,7 +67,7 @@ test('muro diagonale: scivola via senza impuntarsi', () => {
 });
 
 test('urto tra kart: il pesante sposta il leggero, la quantità di moto non cresce dal nulla', () => {
-  const r = toGo(makeRace(openField(), { cc: 150, players: [player(0, { char: 'orso', body: 'carro' }), player(1, { char: 'rana', body: 'bolla' })] }));
+  const r = toGo(makeRace(openField(), { cc: 150, players: [player(0, { char: 'chonk', body: 'carro' }), player(1, { char: 'axolotl', body: 'bolla' })] }));
   const [a, b] = r.karts;
   place(a, 2000, 2000, 0.6, 300); place(b, 2000, 2034, -0.6, 300);
   const e = step(r, 6);

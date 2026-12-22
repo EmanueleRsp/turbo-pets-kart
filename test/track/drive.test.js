@@ -8,7 +8,7 @@ import { getTrack, surfAt } from '../../shared/track/index.js';
 import { createKart, dropRespawn, kartMaxSpeed, stepKart } from '../../shared/sim/kart.js';
 import { relocate, sectorOf, updateLap } from '../../shared/sim/progress.js';
 
-const SLOW = { char: 'rana', body: 'bolla' }, FAST = { char: 'robot', body: 'freccia' };
+const SLOW = { char: 'axolotl', body: 'bolla' }, FAST = { char: 'robot', body: 'freccia' };
 
 export function drive(id, cc, who, { mirror = false, laps = 2, from = null } = {}) {
   const track = getTrack(id, { mirror }), out = { falls: [], walls: 0, laps: [], glide: 0, cuts: 0 };

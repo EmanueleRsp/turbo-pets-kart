@@ -1,6 +1,6 @@
 // Pezzi fissi del HUD: posizione, giri, monete, tempo, slot, classifica laterale, resoconto dei colpi.
 import { ITEMS, ITEM_IDS, MAX_COINS, BATTLE, TICK, PHASE, COUNTDOWN_TICKS } from '/shared/constants.js';
-import { C, chip, rect, ease, RANK_COLORS } from '../kit.js';
+import { C, face, chip, rect, ease, RANK_COLORS } from '../kit.js';
 import { fmtTime, fmtDelta } from '../../game/format.js';
 import { drawLettering, INK } from './lettering.js';
 import { rankPaint, colorOf } from './layout.js';
@@ -185,7 +185,7 @@ function boardRow(ctx, art, B, frame, rows, locals) {
     const x = Math.round(B.x + at * B.row), mine = locals.includes(k.idx);
     if (k.out) ctx.globalAlpha = 0.4;
     chip(ctx, x, B.y, B.row - 1, B.row - 1, mine ? C.yellow : PANEL, 2);
-    ctx.drawImage(art.portrait(k.char, s), x, B.y, s, s);
+    ctx.drawImage(face(art, k, s), x, B.y, s, s);
     ctx.globalAlpha = 1;
   }
 }
@@ -206,7 +206,7 @@ export function drawBoard(ctx, art, L, frame, order, locals, st, dt) {
     if (k.out) ctx.globalAlpha = 0.4;
     chip(ctx, B.x, y + 1, w, pitch - 1, mine ? C.yellow : PANEL, 1);
     art.text(ctx, String(i + 1), B.x + 8, y + (pitch >> 1) - 3, small(mine ? INK : RANK_COLORS[i] || C.lilac, 'center'));
-    ctx.drawImage(art.portrait(k.char, size), B.x + 15, y + ((pitch - size) >> 1), size, size);
+    ctx.drawImage(face(art, k, size), B.x + 15, y + ((pitch - size) >> 1), size, size);
     if (battle && !k.out && k.balloons > 0) chip(ctx, B.x + w + 1, y + (pitch >> 1) - 3, k.balloons * 4 + 3, 8, INK, 1);
     if (battle && !k.out) for (let b = 0; b < k.balloons; b++) rect(ctx, B.x + w + 3 + b * 4, y + (pitch >> 1) - 1, 3, 4, k.color || colorOf(k.char));
     else if (k.finished) for (let j = 0; j < 6; j++) rect(ctx, B.x + w + 2 + (j % 3) * 2, y + (pitch >> 1) - 2 + (j > 2) * 2, 2, 2, j & 1 ? INK : C.white);
@@ -228,9 +228,9 @@ export function drawFeed(ctx, art, L, frame, st, me, locals) {
     if (good || bad) chip(ctx, x - 1, y - 1, w + 2, s + 4, good ? C.green : C.red, 3);
     chip(ctx, x, y, w, s + 2, good || bad ? INK : PANEL, 2);
     let q = x + 4;
-    if (a) { ctx.drawImage(art.portrait(a.char, s), q, y + 1, s, s); q += s + 3; }
+    if (a) { ctx.drawImage(face(art, a, s), q, y + 1, s, s); q += s + 3; }
     ctx.drawImage(art.icon(f.item, s), q, y + 1, s, s); q += s + 3;
-    ctx.drawImage(art.portrait(b.char, s), q, y + 1, s, s);
+    ctx.drawImage(face(art, b, s), q, y + 1, s, s);
     ctx.globalAlpha = 1;
   });
 }

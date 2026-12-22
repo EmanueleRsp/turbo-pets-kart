@@ -1,5 +1,5 @@
 // Chi gioca: ognuno preme un pulsante sul dispositivo che vuole usare e quello resta suo.
-import { C, W, plate, board, chip, rect, kerb, drawKart, shadowBlob, ease, fitText } from './kit.js';
+import { C, W, ride, plate, board, chip, rect, kerb, drawKart, shadowBlob, ease, fitText } from './kit.js';
 import { createFocus } from './focus.js';
 import { keycap, capWidth } from './chrome.js';
 import { padGlyph, padInk, padCap, padWord } from './pad-art.js';
@@ -72,7 +72,7 @@ export function createPlayersSelect(app) {
     board(ctx, x, y + up, w, h, { accent: color, alpha: 0.96 });
     kerb(ctx, x + 6, y + up + 7, w - 12, 5, t * 16, color, C.night);
     shadowBlob(ctx, x + w / 2, y + up + 104, 54);
-    drawKart(ctx, art, art.kart(pick.char, pick.body, liveries(save.profile.picks.slice(0, n + 1))[n]), t * 5 + n * 6, x + w / 2, y + up + 104, 1);
+    drawKart(ctx, art, ride(art, pick, liveries(save.profile.picks.slice(0, n + 1))[n]), t * 5 + n * 6, x + w / 2, y + up + 104, 1);
     chip(ctx, x + 5, y + up + 116, w - 10, 24, C.ink, 2);
     // Le scritte dopo il kart: un pilota alto non deve coprirle.
     art.text(ctx, `G${n + 1}`, x + 8, y + up + 15, { color, shadow: C.ink, font: 'big' });

@@ -1,6 +1,6 @@
 // Tabella d'arrivo sopra la gara che continua sullo sfondo, coi pulsanti per proseguire.
 import { MODE, POINTS } from '/shared/constants.js';
-import { C, W, H, board, chip, rect, ease, kerb, RANK_COLORS } from './kit.js';
+import { C, W, H, face, board, chip, rect, ease, kerb, RANK_COLORS } from './kit.js';
 import { drawVeil } from './scenery.js';
 import { createFocus } from './focus.js';
 import { fmtTime, fmtDelta } from '../game/format.js';
@@ -15,7 +15,7 @@ export function collectResults(session, job) {
   const rows = order.map((idx) => {
     const k = race.karts[idx], laps = [...(k.lapTimes || [])];
     return {
-      idx, id: k.id, pos: 0, name: k.name, char: k.char, body: k.body, local: locals.has(idx), human: !k.bot || locals.has(idx),
+      idx, id: k.id, pos: 0, name: k.name, char: k.char, body: k.body, hat: k.hat, eyes: k.eyes, local: locals.has(idx), human: !k.bot || locals.has(idx),
       ticks: k.finished && laps.length ? sum(laps) : 0, laps, score: k.score || 0, balloons: k.balloons || 0, points: 0,
     };
   });
@@ -43,7 +43,7 @@ export function createResults(app) {
       const medal = i < 3 && !r.local;
       chip(ctx, rx + 3, y + 2, 20, 12, medal ? placeColor(i) : C.ink, 1);
       art.text(ctx, String(r.pos), rx + 13.5, y + 4, { color: medal ? C.ink : i < 3 ? placeColor(i) : C.cream, shadow: null, align: 'center', font: 'small' });
-      ctx.drawImage(art.portrait(r.char, 16), rx + 28, y, 16, 16);
+      ctx.drawImage(face(art, r, 16), rx + 28, y, 16, 16);
       art.text(ctx, r.name, rx + 50, y + 4, { color: ink, shadow: null, font: 'small' });
       const right = gp ? rx + w - 50 : rx + w - 10;
       if (battle) {

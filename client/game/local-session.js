@@ -67,7 +67,7 @@ export function createLocalSession(config, localIdxs, { ghost: packedGhost = nul
     if (g.ended) return null;
     const boost = g.boost ? 10 : 0;
     return Object.assign(ghostView, race.karts[localIdxs[0]], {
-      idx: race.karts.length, id: 'fantasma', name: 'Fantasma', char: ghost.char, body: ghost.body, color: undefined, bot: true, isGhost: true, ghostT: 60,
+      idx: race.karts.length, id: 'fantasma', name: 'Fantasma', char: ghost.char, body: ghost.body, hat: ghost.hat, eyes: ghost.eyes, color: undefined, bot: true, isGhost: true, ghostT: 60,
       x: g.x, y: g.y, z: g.z, ang: g.ang, steer: g.steer, drift: g.drift, driftLv: 0, gliding: g.gliding, onGround: g.onGround,
       boostT: boost, spinT: 0, squashT: 0, starT: 0, shrinkT: 0, bulletT: 0, inkT: 0, invT: 0, plantT: 0, pepperT: 0, respawnT: 0, stallT: 0,
       held: null, orbit: null, items: [null, null], rank: 0, finished: false, out: false,

@@ -1,13 +1,13 @@
 // La schermata della partita in LAN: tiene il collegamento, apre le gare e mostra stanza, profilo e risultati.
 // La gara vera la disegna la schermata di gara: qui arriva il messaggio di partenza anche mentre l'altra è in primo piano.
 import { CHARACTERS, KARTS } from '/shared/constants.js';
-import { cleanName, cleanChar, cleanBody, mergeSettings } from '/shared/net/protocol.js';
+import { cleanName, cleanChar, cleanBody, cleanHat, cleanEyes, mergeSettings } from '/shared/net/protocol.js';
 import { createConnection } from '../net/connection.js';
 import { createNetSession } from '../net/net-session.js';
 import { createProfileView } from '../net/ui-profile.js';
 import { createRoomView } from '../net/ui-room.js';
 import { createDialog } from '../net/ui-parts.js';
-import { C, W, H, board, kerb, wrapText, drawKart, shadowBlob } from './kit.js';
+import { C, W, H, ride, board, kerb, wrapText, drawKart, shadowBlob } from './kit.js';
 import { createChrome } from './chrome.js';
 import { createFocus } from './focus.js';
 import { drawRoad } from './scenery.js';
@@ -17,7 +17,7 @@ const NAME_KEY = 'nomeLan';
 export function createLobbyScreen({ art, audio, input, save, startNetRace, exit, app = null }) {
   const chrome = app?.chrome || createChrome({ art, input });
   const pickNow = save.profile?.picks?.[0] || {};
-  const me = { name: cleanName(save.get?.(NAME_KEY) || ''), char: cleanChar(pickNow.char, CHARACTERS[0].id), body: cleanBody(pickNow.body, KARTS[0].id) };
+  const me = { name: cleanName(save.get?.(NAME_KEY) || ''), char: cleanChar(pickNow.char, CHARACTERS[0].id), body: cleanBody(pickNow.body, KARTS[0].id), hat: cleanHat(pickNow.hat), eyes: cleanEyes(pickNow.eyes) };
   const conn = createConnection({ profile: () => ({ ...me }) });
   const dialog = createDialog({ art, input, audio, chrome });
   const status = createFocus({ input, audio });
@@ -55,7 +55,7 @@ export function createLobbyScreen({ art, audio, input, save, startNetRace, exit,
     if (!dirty) return;
     dirty = false; sendAt = t + 0.25;
     conn.send({ t: 'profile', ...me });
-    if (save.profile?.picks?.[0]) Object.assign(save.profile.picks[0], { char: me.char, body: me.body });
+    if (save.profile?.picks?.[0]) Object.assign(save.profile.picks[0], { char: me.char, body: me.body, hat: me.hat, eyes: me.eyes });
     if (save.set) save.set(NAME_KEY, me.name); else save.persist?.();
   }
 
@@ -105,7 +105,7 @@ export function createLobbyScreen({ art, audio, input, save, startNetRace, exit,
       chrome.button(ctx, status, 'menu', 'Torna al menu', x + 168, y + 96, 128, 20);
     } else {
       // Il kart gira in tondo finché qualcuno risponde.
-      const a = t * 2.2, set = art.kart(me.char, me.body), kx = W / 2 + Math.cos(a) * 84, ky = y + 106 + Math.sin(a) * 9;
+      const a = t * 2.2, set = ride(art, me), kx = W / 2 + Math.cos(a) * 84, ky = y + 106 + Math.sin(a) * 9;
       shadowBlob(ctx, kx, ky, 30);
       drawKart(ctx, art, set, (a / (Math.PI * 2)) * 24 + 12, kx, ky, 1);
       status.zone('menu', 0, 0, 0, 0);
@@ -121,13 +121,13 @@ export function createLobbyScreen({ art, audio, input, save, startNetRace, exit,
     get room() { return room; },
 
     enter() {
-      shown = true; t = 0; view = 'room';
+      shown = true; t = 0; sendAt = 0; view = 'room';
       // Tornati dalla gara: la sessione si chiude, il collegamento no. Ma se intanto è partita la gara dopo e il cambio di
       // schermata l'ha scavalcata, è quella da mostrare.
       if (session && !session.begun && !session.over) { startNetRace(session); return; }
       session?.destroy(); session = null;
       const p = save.profile?.picks?.[0];
-      if (p && !dirty && (p.char !== me.char || p.body !== me.body)) { me.char = cleanChar(p.char, me.char); me.body = cleanBody(p.body, me.body); dirty = true; }
+      if (p && !dirty && ['char', 'body', 'hat', 'eyes'].some((f) => p[f] !== me[f])) { me.char = cleanChar(p.char, me.char); me.body = cleanBody(p.body, me.body); me.hat = cleanHat(p.hat, me.hat); me.eyes = cleanEyes(p.eyes, me.eyes); dirty = true; }
       app?.scene?.set('notte');
       audio.music('lobby');
       roomView.enter();

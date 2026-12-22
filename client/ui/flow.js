@@ -100,8 +100,8 @@ export function createFlow(app) {
       actions: (out) => {
         const me = out.rows[0], before = save.record(trackId, cls).total;
         out.ghostDelta = before ? (me.ticks - before.ticks) / 60 : null;
-        out.records = save.addTime(trackId, cls, { total: me.ticks, lap: Math.min(...me.laps), char: me.char, body: me.body });
-        if (out.records.total && !save.setGhost(trackId, cls, out.session.recorder.pack({ char: me.char, body: me.body, total: me.ticks }))) {
+        out.records = save.addTime(trackId, cls, { total: me.ticks, lap: Math.min(...me.laps), char: me.char, body: me.body, hat: me.hat, eyes: me.eyes });
+        if (out.records.total && !save.setGhost(trackId, cls, out.session.recorder.pack({ char: me.char, body: me.body, hat: me.hat, eyes: me.eyes, total: me.ticks }))) {
           app.toast('Tempo salvato, ma non c\'è spazio per il fantasma');
         }
         if (out.records.total || out.records.lap) app.audio.jingle('record');

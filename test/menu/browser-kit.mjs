@@ -35,7 +35,7 @@ export async function openGame({ port, out, save = null, viewport = { width: 960
   page.on('pageerror', (e) => problems.push(e.stack || e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/AudioContext was not allowed/.test(m.text())) problems.push(`${m.type()}: ${m.text()}`); });
   await page.addInitScript(installPads);
-  if (save) await page.addInitScript((s) => { if (!localStorage.getItem('turbo-pixel-kart:v1')) localStorage.setItem('turbo-pixel-kart:v1', s); }, JSON.stringify(save));
+  if (save) await page.addInitScript((s) => { if (!localStorage.getItem('turbo-pets-kart:v1')) localStorage.setItem('turbo-pets-kart:v1', s); }, JSON.stringify(save));
   await page.goto(`http://127.0.0.1:${port}/`);
 
   const g = {

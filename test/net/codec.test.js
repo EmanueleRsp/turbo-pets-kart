@@ -106,7 +106,7 @@ test('kart proprio: precisione piena, delta e indipendenza delle copie', () => {
     const b = enc.encode(k); total += b.length; n++;
     const d = dec.decode(b);
     for (const key of Object.keys(k)) {
-      if (['idx', 'id', 'name', 'char', 'body', 'color', 'skill', 'ai'].includes(key)) continue;
+      if (['idx', 'id', 'name', 'char', 'body', 'hat', 'eyes', 'color', 'skill', 'ai'].includes(key)) continue;
       if (typeof k[key] === 'number') near(d[key], k[key], Math.abs(k[key]) * 1e-6 + 1e-6, key); else assert.deepEqual(d[key], k[key], key);
     }
     d.items[0] = 'rovinato'; d.lapTimes.push(99);

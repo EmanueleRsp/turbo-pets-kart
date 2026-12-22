@@ -16,7 +16,7 @@ function readPort(argv, env) {
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
-  console.log('Uso: npm start -- [--port NUMERO]\nAvvia Turbo Pixel Kart e la stanza per giocare in rete locale.');
+  console.log('Uso: npm start -- [--port NUMERO]\nAvvia Turbo Pets Kart e la stanza per giocare in rete locale.');
   process.exit(0);
 }
 const wanted = readPort(args, process.env);
@@ -32,15 +32,15 @@ const app = createGameServer({
 
 let port;
 try { port = await app.listen(wanted); } catch (e) {
-  if (e.code === 'EADDRINUSE') console.error(`La porta ${wanted} è già occupata: forse il gioco è già avviato in un'altra finestra.\nPer usarne un'altra: npm start -- --port ${wanted === 65535 ? 4242 : wanted + 1}`);
-  else if (e.code === 'EACCES') console.error(`Non ho il permesso di usare la porta ${wanted}: scegline una sopra 1024, per esempio npm start -- --port 4242`);
+  if (e.code === 'EADDRINUSE') console.error(`La porta ${wanted} è già occupata: forse il gioco è già avviato in un'altra finestra.\nPer usarne un'altra: npm start -- --port ${wanted === 65535 ? PORT : wanted + 1}`);
+  else if (e.code === 'EACCES') console.error(`Non ho il permesso di usare la porta ${wanted}: scegline una sopra 1024, per esempio npm start -- --port ${PORT}`);
   else console.error(`Il server non parte: ${e.message}`);
   process.exit(1);
 }
 
 const { lan, tailscale } = findAddresses();
 const line = (label, ip) => console.log(`  ${label.padEnd(22)} http://${ip}:${port}`);
-console.log('\n  TURBO PIXEL KART\n');
+console.log('\n  TURBO PETS KART\n');
 line('Da questo computer', 'localhost');
 if (lan.length) lan.forEach((ip, i) => line(i ? '' : 'Dagli altri in rete', ip));
 else console.log('  Nessuna rete locale trovata: per ora si gioca solo da questo computer.');

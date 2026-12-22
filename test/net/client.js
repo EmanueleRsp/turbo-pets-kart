@@ -10,13 +10,13 @@ const { createNetSession } = await import('../../client/net/net-session.js');
 export const open = new Set();
 export const stopAll = () => { for (const c of [...open]) c.stop(); };
 
-export function createTestClient(port, { name = 'Prova', char = 'gatto', body = 'classico', play = true, token = null, hz = 60, controls = drive } = {}) {
+export function createTestClient(port, { name = 'Prova', char = 'gatto', body = 'classico', hat, eyes, play = true, token = null, hz = 60, controls = drive } = {}) {
   let mem = token;
   const c = {
     room: null, session: null, starts: 0, log: [], events: [], notices: [], bytesIn: 0, frames: 0, paused: false,
     get token() { return mem; },
     conn: createConnection({
-      url: `ws://127.0.0.1:${port}/ws`, profile: () => ({ name, char, body }), Socket: WebSocket, store: { get: () => mem, set: (v) => { mem = v; } },
+      url: `ws://127.0.0.1:${port}/ws`, profile: () => ({ name, char, body, hat, eyes }), Socket: WebSocket, store: { get: () => mem, set: (v) => { mem = v; } },
     }),
     get me() { return c.room?.members.find((m) => m.id === c.conn.me); },
     send: (o) => c.conn.send(o),

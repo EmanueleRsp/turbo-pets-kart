@@ -182,6 +182,17 @@ test('stesso seme e stessi comandi, stesso stato; istantanea esatta e prosecuzio
   assert.notDeepEqual(c.karts[0].items, a.karts[0].items, 'nessun oggetto condiviso con l’istantanea');
 });
 
+test('cappello e occhi: sul kart e nelle istantanee, sconosciuti tolti, la gara non cambia', () => {
+  const looks = [{ hat: 'crown', eyes: 'swirl' }, { hat: 'constructor', eyes: 7 }, {}, { hat: null, eyes: '' }];
+  const make = (dressed) => toGo(makeRace(track, { players: looks.map((l, i) => player(i, { bot: true, ...(dressed ? l : {}) })) }));
+  const a = make(true), b = make(false), look = (r) => r.karts.map((k) => [k.hat, k.eyes]);
+  assert.deepEqual(look(a), [['crown', 'swirl'], ['', 'dot'], ['', 'dot'], ['', 'dot']]);
+  for (let i = 0; i < 900; i++) { a.step(); b.step(); }
+  assert.deepEqual(a.karts.map((k) => ({ ...k, hat: '', eyes: 'dot' })), b.karts.map((k) => ({ ...k })));
+  b.applySnapshot(JSON.parse(JSON.stringify(a.snapshot())));
+  assert.deepEqual(look(b), look(a));
+});
+
 test('comandi malformati non rompono nulla', () => {
   const r = toGo(makeRace(track));
   for (const bad of [null, undefined, {}, { steer: NaN, accel: 1 }, { steer: 'x' }, { steer: 1e9, aim: 'su' }, 5]) { r.setInput(0, bad); r.step(); }

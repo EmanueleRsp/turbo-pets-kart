@@ -1,6 +1,6 @@
 // Scritte al centro: semaforo e conto alla rovescia, giro concluso, ultimo giro, contromano, cartello d'arrivo.
 import { TICK, MODE } from '/shared/constants.js';
-import { C, W, chip, rect, ease } from '../kit.js';
+import { C, W, face, chip, rect, ease } from '../kit.js';
 import { fmtDelta } from '../../game/format.js';
 import { drawLettering, lettering, INK } from './lettering.js';
 import { rankPaint } from './layout.js';
@@ -130,7 +130,7 @@ export function drawFinishCard(ctx, art, L, kart, frame, session, st) {
     const h = L.compact ? 27 : 38, o = { h, paint: rankPaint(kart.rank), border: 1, depth: 2 };
     const a = drawLettering(ctx, String(kart.rank), x + 14, top, o), b = drawLettering(ctx, '°', x + 12 + a, top, { ...o, h: Math.round(h * 0.82), weight: 0.12 });
     left = x + 24 + a + b;
-  } else { const p = L.compact ? 24 : 36; ctx.drawImage(art.portrait(kart.char, p), x + 14, top, p, p); left = x + 26 + p; }
+  } else { const p = L.compact ? 24 : 36; ctx.drawImage(face(art, kart, p), x + 14, top, p, p); left = x + 26 + p; }
   const step = L.compact ? 11 : 14;
   lines.slice(0, 3).forEach(([k, v, color], i) => {
     if (L.narrow && i > 1) return;

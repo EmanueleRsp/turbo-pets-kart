@@ -1,9 +1,9 @@
 // Salvataggi in localStorage: versionati, tolleranti a dati rovinati, a spazio esaurito e a storage negato.
-import { CHARACTERS, KARTS, TRACKS, CUPS } from '/shared/constants.js';
+import { CHARACTERS, KARTS, TRACKS, CUPS, HATS, EYES } from '/shared/constants.js';
 
 const VERSION = 1;
-const MAIN_KEY = 'turbo-pixel-kart:v1';
-const GHOST_PREFIX = 'turbo-pixel-kart:fantasma:';
+const MAIN_KEY = 'turbo-pets-kart:v1';
+const GHOST_PREFIX = 'turbo-pets-kart:fantasma:';
 
 export const DEFAULT_OPTIONS = Object.freeze({
   music: 0.7, sfx: 0.85,
@@ -14,7 +14,7 @@ export const DEFAULT_OPTIONS = Object.freeze({
 });
 
 const DEFAULT_PROFILE = Object.freeze({
-  picks: [{ char: 'gatto', body: 'classico' }, { char: 'rana', body: 'bolla' }, { char: 'robot', body: 'freccia' }, { char: 'volpe', body: 'moto' }],
+  picks: [{ char: 'anatra', body: 'classico' }, { char: 'gatto', body: 'bolla' }, { char: 'robot', body: 'freccia' }, { char: 'coniglio', body: 'moto' }],
   cc: '100', cup: 'peperoncino', trackId: 'prato', arenaId: 'cortile',
   bots: 11, skill: 'normale', items: true, laps: 3, battleBots: 5,
 });
@@ -28,13 +28,14 @@ function defaultStorage() {
   // In finestre private o con i cookie bloccati anche solo leggere localStorage può lanciare.
   try {
     const s = globalThis.localStorage;
-    s.setItem('turbo-pixel-kart:prova', '1'); s.removeItem('turbo-pixel-kart:prova');
+    s.setItem('turbo-pets-kart:prova', '1'); s.removeItem('turbo-pets-kart:prova');
     return s;
   } catch { return memoryStorage(); }
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const pickOf = (list, v, def) => (list.some((e) => e.id === v) ? v : def);
+const lookOf = (e) => ({ hat: pickOf(HATS, e?.hat, ''), eyes: pickOf(EYES, e?.eyes, 'dot') });
 const num = (v, a, b, def) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : def);
 const oneOf = (list, v, def) => (list.includes(v) ? v : def);
 
@@ -67,7 +68,7 @@ function cleanProfile(p) {
     // I salvataggi di prima hanno due soli piloti: gli altri partono dai predefiniti.
     picks: d.picks.map((_, i) => ({
       char: pickOf(CHARACTERS, picks[i]?.char, d.picks[i].char),
-      body: pickOf(KARTS, picks[i]?.body, d.picks[i].body),
+      body: pickOf(KARTS, picks[i]?.body, d.picks[i].body), ...lookOf(picks[i]),
     })),
     cc: oneOf(['50', '100', '150', '200', 'specchio'], p.cc, d.cc),
     cup: pickOf(CUPS, p.cup, d.cup), trackId: pickOf(TRACKS, p.trackId, d.trackId),
@@ -81,7 +82,7 @@ function cleanRecords(r) {
   const out = {};
   if (!isObj(r)) return out;
   const entry = (e) => (isObj(e) && Number.isFinite(e.ticks) && e.ticks > 0
-    ? { ticks: Math.round(e.ticks), char: pickOf(CHARACTERS, e.char, 'gatto'), body: pickOf(KARTS, e.body, 'classico') } : null);
+    ? { ticks: Math.round(e.ticks), char: pickOf(CHARACTERS, e.char, 'gatto'), body: pickOf(KARTS, e.body, 'classico'), ...lookOf(e) } : null);
   for (const [k, v] of Object.entries(r)) {
     if (!isObj(v)) continue;
     const total = entry(v.total), lap = entry(v.lap);
@@ -125,11 +126,11 @@ export function createSave(storage = defaultStorage()) {
 
     record(trackId, cls) { return save.records[`${trackId}:${cls}`] || { total: null, lap: null }; },
     /** Registra una prova a tempo; ritorna quali primati sono caduti. */
-    addTime(trackId, cls, { total, lap, char, body }) {
+    addTime(trackId, cls, { total, lap, char, body, hat = '', eyes = 'dot' }) {
       const cur = save.record(trackId, cls), out = { total: false, lap: false };
       const next = { total: cur.total, lap: cur.lap };
-      if (total > 0 && (!cur.total || total < cur.total.ticks)) { next.total = { ticks: total, char, body }; out.total = true; }
-      if (lap > 0 && (!cur.lap || lap < cur.lap.ticks)) { next.lap = { ticks: lap, char, body }; out.lap = true; }
+      if (total > 0 && (!cur.total || total < cur.total.ticks)) { next.total = { ticks: total, char, body, hat, eyes }; out.total = true; }
+      if (lap > 0 && (!cur.lap || lap < cur.lap.ticks)) { next.lap = { ticks: lap, char, body, hat, eyes }; out.lap = true; }
       if (out.total || out.lap) { save.records[`${trackId}:${cls}`] = next; save.persist(); }
       return out;
     },

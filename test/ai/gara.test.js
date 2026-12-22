@@ -1,9 +1,10 @@
 // I bot in gara: arrivano, non si fermano, usano tutto, hanno un'andatura onesta e costano poco.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CC, TICK, TRACKS } from '../../shared/constants.js';
+import { CC, CHARACTERS, TICK, TRACKS } from '../../shared/constants.js';
 import { thinkBot } from '../../shared/sim/ai.js';
 import { courseOf } from '../../shared/sim/ai/course.js';
+import { pilotOf } from '../../shared/sim/ai/persona.js';
 import { createRace } from '../../shared/sim/race.js';
 import { makeRace, playAs, run, toGo } from './helpers.js';
 
@@ -45,6 +46,11 @@ test('fanno vedere tutto il repertorio: derapate, acrobazie, monete, oggetti, sc
   const seen = new Set();
   for (const track of ['stelle', 'bosco']) for (const t of whole(makeRace({ track, seed: 5, skill: 0.9 })).types) seen.add(t);
   for (const t of ['miniTurbo', 'trick', 'coin', 'boxHit', 'itemUse', 'itemHit', 'rocketStart']) assert.ok(seen.has(t), `manca ${t}`);
+});
+
+test('ognuno dei pets ha un carattere suo', () => {
+  const seen = new Set(CHARACTERS.map((c) => { const p = pilotOf({ char: c.id }); for (const f of ['aggr', 'drift', 'greed', 'cuts', 'calm']) assert.ok(p[f] >= 0 && p[f] <= 1, `${c.id} ${f}`); assert.ok(Math.abs(p.lane) <= 1); return JSON.stringify(p); }));
+  assert.equal(seen.size, CHARACTERS.length);
 });
 
 test('chi è più bravo va più forte', () => {

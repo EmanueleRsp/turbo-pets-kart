@@ -21,7 +21,7 @@ let code = 0;
 try {
   await until(() => /Ctrl\+C/.test(out), 8000, 'avvio del server');
   const cs = [];
-  for (let i = 0; i < N; i++) cs.push(await createTestClient(PORT, { name: `Carico ${i}`, char: ['gatto', 'rana', 'robot', 'volpe', 'polpo', 'orso', 'drago', 'pinguino'][i % 8] }).join());
+  for (let i = 0; i < N; i++) cs.push(await createTestClient(PORT, { name: `Carico ${i}`, char: ['gatto', 'coniglio', 'robot', 'fungo', 'polpo', 'capibara', 'drago', 'pinguino'][i % 8] }).join());
   cs[0].send({ t: 'settings', s: { track, fill: 12 } });
   await sleep(300);
   cs[0].send({ t: 'start', force: true });

@@ -10,6 +10,8 @@ import { createRace } from '../../shared/sim/race.js';
 import { createGameServer } from '../../server/app.js';
 import { findAddresses, firewallHint } from '../../server/addresses.js';
 import { STAGE, CLOSE, cleanName, mergeSettings, DEFAULT_SETTINGS, encodeInputs, decodeInputs } from '../../shared/net/protocol.js';
+import { makeBots } from '../../shared/net/roster.js';
+import { CHARACTERS } from '../../shared/constants.js';
 import { createTestClient, stopAll } from './client.js';
 import { sleep, until } from './helpers.js';
 
@@ -63,6 +65,15 @@ test('convalida: nomi, impostazioni, comandi', () => {
   assert.deepEqual(mergeSettings(DEFAULT_SETTINGS, null), DEFAULT_SETTINGS);
   assert.deepEqual(decodeInputs(encodeInputs(700, [[5, -127], [73, 64]])).inputs.map((i) => [i.accel, i.drift, i.item, i.aim, Math.round(i.steer * 127)]), [[true, true, false, 0, -127], [true, false, true, -1, 64]]);
   assert.equal(decodeInputs(new Uint8Array([1, 5, 200])), null); assert.equal(decodeInputs(new Uint8Array([1])), null);
+});
+
+test('bot di riempimento: pets e nomi tutti diversi, e in coppa restano gli stessi', () => {
+  for (let seed = 1; seed < 60; seed++) for (const n of [1, 5, 11]) {
+    const humans = CHARACTERS.slice(0, n).map((c, i) => ({ id: `u${i}`, name: i ? `U${i}` : 'Gatto', char: c.id })), bots = makeBots({ humans, fill: 12, skill: 'normale', seed }), all = [...humans, ...bots];
+    assert.equal(all.length, 12);
+    for (const f of ['id', 'name', 'char']) assert.equal(new Set(all.map((p) => p[f])).size, 12, f);
+    assert.deepEqual(makeBots({ humans, fill: 12, skill: 'normale', seed: seed + 1, keep: bots }), bots);
+  }
 });
 
 test('stanza: ospite, impostazioni, pronti, espulsione, passaggio dell\'ospite', async (t) => {
@@ -142,7 +153,7 @@ test('gara intera: si carica, si corre, uno cade e rientra, uno arriva tardi e g
 
 test('coppa: quattro gare, punti cumulati, griglia dalla classifica, poi lobby', async (t) => {
   const { port, room } = await start(t, { times: { after: 50, results: 60000 } });
-  const [a, b] = await join2(port, 'Anna', 'Bruno');
+  const [a] = await join2(port, 'Anna'), b = await createTestClient(port, { name: 'Bruno', char: 'oca', hat: 'crown', eyes: 'star' }).join();
   a.send({ t: 'settings', s: { mode: 'coppa', cup: 'saetta', fill: 4 } });
   await until(() => a.room.settings.mode === 'coppa');
   a.send({ t: 'start', force: true });
@@ -160,6 +171,9 @@ test('coppa: quattro gare, punti cumulati, griglia dalla classifica, poi lobby',
     race.finishOrder = order;
     await until(() => room.stage === STAGE.RESULTS, 4000, 'risultati');
     assert.equal(room.cup.round, r + 1);
+    // Cappello e occhi di Bruno arrivano ad Anna nella stanza, in pista e in classifica.
+    await until(() => a.room.cup?.round === r + 1);
+    for (const x of [a.room.members[1], a.session.race.karts.find((k) => k.name === 'Bruno'), a.room.cup.table[0], a.room.results.rows[0]]) assert.deepEqual([x.char, x.hat, x.eyes], ['oca', 'crown', 'star']);
     assert.deepEqual(room.cup.table.slice(0, 2).map((x) => [x.name, x.points]), [['Bruno', 15 * (r + 1)], ['Anna', 12 * (r + 1)]]);
     a.send({ t: 'next' });
     await until(() => room.stage !== STAGE.RESULTS || r === 3);
@@ -219,10 +233,10 @@ test('messaggi malformati, giganti, a raffica: il server resta in piedi e gli al
   const closed = (w) => new Promise((ok) => w.on('close', ok));
   const junk = await open(), end = closed(junk);
   for (const m of ['', '{', '[]', 'null', '{"t":1}', '{"t":"__proto__"}', '{"t":"start"}', Buffer.from([1, 2, 3]), Buffer.alloc(0), Buffer.from([99]), '"x"']) junk.send(m);
-  junk.send(JSON.stringify({ t: 'hello', v: 1, name: { a: 1 }, char: ['x'], body: '../../', token: { length: 9 } }));
+  junk.send(JSON.stringify({ t: 'hello', v: 1, name: { a: 1 }, char: ['x'], body: '../../', hat: { id: 'crown' }, eyes: '__proto__', token: { length: 9 } }));
   await until(() => room.members.size === 2);
   const m = [...room.members.values()].at(-1);
-  assert.match(m.name, /^Pilota/); assert.equal(m.char, 'gatto');
+  assert.match(m.name, /^Pilota/); assert.deepEqual([m.char, m.hat, m.eyes], ['anatra', '', 'dot']);
   for (const x of [{ t: 'kick', id: '__proto__' }, { t: 'settings', s: { __proto__: { cc: 1 } } }, { t: 'profile', name: 'a'.repeat(900) }, { t: 'loaded', race: NaN }, { t: 'ready', v: 'si' }]) junk.send(JSON.stringify(x));
   for (let i = 0; i < 40; i++) junk.send('spazzatura');
   assert.equal(await end, CLOSE.ABUSE);

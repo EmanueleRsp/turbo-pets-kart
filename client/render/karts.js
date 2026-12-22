@@ -17,9 +17,9 @@ export function createKartPainter() {
   const sheets = new Map(), gliders = new Map(), vis = [];
 
   const sheet = (k) => {
-    const key = `${k.char}|${k.body}|${k.color || ''}`;
+    const key = `${k.char}|${k.body}|${k.color || ''}|${k.hat || ''}|${k.eyes || ''}`;
     let s = sheets.get(key);
-    if (!s) sheets.set(key, (s = art.kart(k.char, k.body, k.color || undefined)));
+    if (!s) sheets.set(key, (s = art.kart(k.char, k.body, k.color || undefined, k.hat, k.eyes)));
     return s;
   };
   const glider = (char) => {
@@ -76,7 +76,7 @@ export function createKartPainter() {
     let yaw = k.ang + v.slip - bearing, rot = v.roll, fx = 0;
 
     if (k.bulletT > 0) {
-      const list = safe(() => art.rocket?.(k.char)) || (rocket ||= buildRocket());
+      const list = safe(() => art.rocket?.(k.char, k.hat, k.eyes)) || (rocket ||= buildRocket());
       const e = q.add(list[frameOf(k.ang - bearing)], k.x, k.y, z + 1.5 + Math.sin(time * 26) * 0.7, v.scale);
       if (e) { e.ref = k; if (k.starT > 0) e.fx = 2; }
       flames(q, k, cs, sn, z + 6, 1.5, time, 1);
@@ -155,7 +155,7 @@ export function createKartPainter() {
   return {
     setArt(a) { if (a !== art) { art = a; sheets.clear(); gliders.clear(); rocket = null; } vis.length = 0; },
     /** Prepara gli sprite dei kart in gara, per non bloccare il primo fotogramma. */
-    warm(list) { for (const p of list || []) { sheet(p); glider(p.char); safe(() => art.rocket?.(p.char)); } },
+    warm(list) { for (const p of list || []) { sheet(p); glider(p.char); safe(() => art.rocket?.(p.char, p.hat, p.eyes)); } },
     advance, shadows, queue,
   };
 }

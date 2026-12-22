@@ -2,7 +2,7 @@
 import { WS_PATH, PROTOCOL, BIN, CLOSE, CLOSE_TEXT, encodePing } from '/shared/net/protocol.js';
 import { ByteReader } from '/shared/net/bytes.js';
 
-const TOKEN_KEY = 'turbo-pixel-kart:gettone';
+const TOKEN_KEY = 'turbo-pets-kart:gettone';
 const RETRY = [300, 700, 1500, 2500, 4000];
 const GIVE_UP = 90000;            // per quanto si tenta di rientrare da soli
 const SILENCE = 7000;             // senza alcun messaggio il collegamento è morto anche se nessuno lo ha chiuso
@@ -17,7 +17,7 @@ function tokenStore() {
 }
 
 /**
- * `profile()` → {name, char, body}. Eventi: 'json' (messaggio), 'frame' (byte, istante), 'status', 'rtt' (ms).
+ * `profile()` → {name, char, body, hat, eyes}. Eventi: 'json' (messaggio), 'frame' (byte, istante), 'status', 'rtt' (ms).
  * status: 'fermo' | 'apro' | 'dentro' | 'rientro' | 'chiuso'
  */
 export function createConnection({ url = null, profile, Socket = globalThis.WebSocket, now = () => performance.now(), store = tokenStore() }) {

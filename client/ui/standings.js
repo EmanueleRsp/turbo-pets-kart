@@ -1,5 +1,5 @@
 // Classifica di coppa: prima i punti della gara che scorrono nel totale, poi le righe che si scambiano di posto.
-import { C, W, chip, board, ease, RANK_COLORS } from './kit.js';
+import { C, W, face, chip, board, ease, RANK_COLORS } from './kit.js';
 import { createFocus } from './focus.js';
 import { CLASSES, PLAYER_COLORS } from '../game/setup.js';
 
@@ -45,7 +45,7 @@ export function createStandings(app) {
         const ink = me ? C.ink : C.cream, top = place < 3 && swap >= 1;
         chip(ctx, rx + 3, y + 2, 20, 11, top && !me ? RANK_COLORS[place] : C.ink, 1);
         art.text(ctx, String(place + 1), rx + 13.5, y + 4, { color: top ? (me ? RANK_COLORS[place] : C.ink) : C.cream, shadow: null, align: 'center', font: 'small' });
-        ctx.drawImage(art.portrait(r.driver.char, 16), rx + 28, y, 16, 15);
+        ctx.drawImage(face(art, r.driver, 16), rx + 28, y, 16, 15);
         art.text(ctx, r.driver.name, rx + 50, y + 4, { color: ink, shadow: null, font: 'small' });
         if (left > 0) art.text(ctx, `+${left}`, rx + w - 62, y + 4, { color: me ? C.wine : C.orange, shadow: null, align: 'right', font: 'small' });
         const shift = r.start - r.pos;

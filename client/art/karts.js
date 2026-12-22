@@ -157,17 +157,18 @@ const KART = {
   },
 };
 
-export const KART_FRAME = { w: 114, h: 114, ax: 57, ay: 95, ppu: 2.4, pitch: 20 };
+// Alto quanto serve al pet più lungo sul kart più alto, col cappello.
+export const KART_FRAME = { w: 118, h: 140, ax: 59, ay: 121, ppu: 2.4, pitch: 20, sort: true };
 const STEER = { classico: 9.4, freccia: 10.6, bolla: 8, moto: 11, fuoristrada: 9.4, carro: 0 };
 
-export function kartModel(char, body, color) {
+export function kartModel(char, body, color, hat, eyes) {
   const m = new Model(), c = charOf(char), id = KART[body] ? body : 'classico';
   // Le tinte quasi nere si schiariscono: la carrozzeria deve staccare dalle gomme.
   const tint = hex(color || c.colors[2]), L = toLch(tint)[0], paint = mat(L < 0.36 ? shade(tint, 0.44 - L) : tint, { shiny: 1 });
   // Seconda tinta: chiara su vernici scure, scura su quelle chiare.
   const second = mat(id === 'bolla' || !color ? c.colors[1] : shade(hex(color), 0.22), { shiny: 1 });
   const [x, y, z] = KART[id](m, paint, second);
-  addPilot(m, c.id, x, y, z);
+  addPilot(m, c.id, x, y, z, hat, eyes);
   return { m, id, seat: [x, y, z] };
 }
 /** Pose della sterzata: s = -1 sinistra, 1 destra, 0 dritto. */
@@ -180,8 +181,8 @@ export function kartPoses(id, seat, s) {
 }
 
 /** Kart completo: 24 angoli × (dritto, sinistra, destra). */
-export function buildKart(char, body, color) {
-  const { m, id, seat } = kartModel(char, body, color);
+export function buildKart(char, body, color, hat, eyes) {
+  const { m, id, seat } = kartModel(char, body, color, hat, eyes);
   const set = (s) => {
     const prims = bake(m, kartPoses(id, seat, s));
     return Array.from({ length: KART_ANGLES }, (_, i) => render(prims, { ...KART_FRAME, yaw: i * 360 / KART_ANGLES }));

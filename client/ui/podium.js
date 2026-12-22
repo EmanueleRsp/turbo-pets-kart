@@ -1,5 +1,5 @@
 // Podio della coppa: i primi tre salgono sui gradini, coriandoli e trofeo.
-import { C, W, H, rect, chip, board, checker, kerb, ease, star, drawKart, shadowBlob, RANK_COLORS } from './kit.js';
+import { C, W, H, ride, rect, chip, board, checker, kerb, ease, star, drawKart, shadowBlob, RANK_COLORS } from './kit.js';
 import { createFocus } from './focus.js';
 import { classOf, PLAYER_COLORS } from '../game/setup.js';
 
@@ -27,7 +27,7 @@ export function createPodium(app) {
       t = 0; fanfare = false; bits = [];
       scene.set('tramonto');
       cup = flow.cup;   // la tendina disegna ancora il podio quando il flusso ha già chiuso la coppa
-      top = cup.standings().slice(0, 3).map((r) => ({ ...r, set: art.kart(r.driver.char, r.driver.body, r.driver.color) }));
+      top = cup.standings().slice(0, 3).map((r) => ({ ...r, set: ride(art, r.driver, r.driver.color) }));
       trophy = flow.trophy; isBest = flow.trophyIsBest;
       many = cup.standings().filter((r) => !r.driver.bot).length > 1;
       others = cup.standings().map((r, i) => ({ r, i })).filter((e) => !e.r.driver.bot && e.i > 2);

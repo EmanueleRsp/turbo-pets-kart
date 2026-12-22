@@ -29,8 +29,10 @@ async function due(g) {
   await g.key('Space'); assert.deepEqual(await seats(g), ['k0']); await g.key('Space'); assert.equal(await g.at(), 'players', 'da solo non si prosegue'); await g.shot('02-uno');
   await g.key('Enter'); assert.deepEqual(await seats(g), ['k0', 'k1']); await g.key('Backspace'); assert.deepEqual(await seats(g), ['k0'], 'si può uscire'); await g.key('Enter', 'Enter');
   await g.until('class'); await g.key('Escape'); await g.until('players'); assert.deepEqual(await seats(g), ['k0', 'k1'], 'tornando i posti restano'); await g.key('Space'); await g.until('class');
-  await g.key('Enter'); await g.until('driver'); await g.key('ArrowLeft'); await g.wait(300);
-  const picks = await g.page.evaluate(() => tpk.app.save.profile.picks.map((p) => p.char)); assert.equal(picks[0], picks[1], 'stesso pilota ammesso'); await g.shot('03-stesso-pilota');
+  await g.key('Enter'); await g.until('driver'); await g.key('ArrowLeft', 'ArrowLeft', 'ArrowLeft'); await g.wait(300);
+  const picks = await g.page.evaluate(() => tpk.app.save.profile.picks.map((p) => p.char)); assert.equal(picks[0], picks[1], 'stesso pet ammesso'); await g.shot('03-stesso-pet');
+  // Pet, kart, cappello, occhi: G2 scende al cappello e agli occhi e li cambia
+  await g.key('ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowLeft'); await g.wait(300); await g.shot('03b-aspetto'); assert.deepEqual(await g.page.evaluate(() => { const [a, b] = tpk.app.save.profile.picks; return [a.hat, a.eyes, b.hat, b.eyes]; }), ['', 'dot', 'crown', 'round']);
   await g.key('Space', 'Enter'); await g.until('track'); await g.key('Enter'); await g.until('rules'); await g.shot('04-regole'); await g.key('Enter'); await start(g);
   await g.page.keyboard.down('KeyW'); await g.page.keyboard.down('ArrowUp'); await g.wait(2200); await g.shot('05-gara'); assert.ok((await speeds(g)).every((v) => v > 60));
   await g.page.keyboard.up('KeyW'); await g.page.keyboard.up('ArrowUp');

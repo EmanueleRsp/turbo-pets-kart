@@ -1,7 +1,7 @@
 // Fisica del singolo kart. stepKart dipende solo da kart, comandi e pista (niente rng, niente altri kart):
 // il client la riesegue più volte per la previsione in LAN e deve ottenere sempre lo stesso risultato.
 import {
-  BASE_SPEED, BOOSTS, CC, CELL, CHARACTERS, COIN_SPEED, DRIFT_LEVELS, DT, GRAVITY, GRID, KARTS, KART_R, MAX_COINS, NO_INPUT, SURF, WORLD,
+  BASE_SPEED, BOOSTS, CC, CELL, CHARACTERS, COIN_SPEED, DRIFT_LEVELS, DT, EYES, GRAVITY, GRID, HATS, KARTS, KART_R, MAX_COINS, NO_INPUT, SURF, WORLD,
 } from '../constants.js';
 import { angleDiff, approach, clamp, sign, wrapAngle } from '../math.js';
 import { initProgress, locate, relocate } from './progress.js';
@@ -92,6 +92,7 @@ export function createKart(player, idx, race) {
   const st = race.track.starts[idx % race.track.starts.length];
   const k = {
     idx, id: player.id ?? `k${idx}`, name: player.name ?? `Pilota ${idx + 1}`, char: byId(CHARACTERS, player.char).id, body: byId(KARTS, player.body).id,
+    hat: byId(HATS, player.hat).id, eyes: byId(EYES, player.eyes).id, // solo aspetto: la guida non li guarda
     color: player.color ?? null, bot: !!player.bot, skill: Number.isFinite(player.skill) ? player.skill : 0.6,
     x: st.x, y: st.y, z: 0, vx: 0, vy: 0, vz: 0, ang: wrapAngle(st.ang), steer: 0, speed: 0, surf: SURF.ROAD, onGround: true,
     drift: 0, charge: 0, driftLv: 0, hopT: 0, prevDrift: false, gliding: false, glideT: 0, pitch: 0, trickOk: 0, trickT: 0, tricked: false,
