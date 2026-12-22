@@ -188,3 +188,13 @@ Il server stampa gli indirizzi LAN e li mostra nella lobby. Il server non si fid
 
 ## Prove
 `npm test` → `test/<modulo>/*.test.js` con `node:test`. Controlli visivi con `node tools/shot.mjs` (vedi l'intestazione del file): guarda davvero le immagini con Read.
+
+
+## Turbo Pets Kart: cosa cambia rispetto a Turbo Pixel Kart
+Il gioco è lo stesso; cambiano personaggi, nome e identità. Le correzioni comuni arrivano da `upstream` con un merge, quindi si tocca solo ciò che serve.
+- **Piloti**: i 18 pets in `CHARACTERS` (constants.js), con `quip` (la battuta, da mostrare nella scelta del pilota) e `species`.
+  Fonte delle forme: `SPECIES`, `HATS`, `EYES` in `mods/pets/sprites.js` di github.com/giuliocapecchi/herdr-pets (MIT). Devono riconoscersi a colpo d'occhio come quelli.
+- **Aspetto**: `player.hat` (id in `HATS`, '' = niente) e `player.eyes` (id in `EYES`, 'dot' = normali), ricopiati su ogni kart come `char` e `body`; viaggiano in LAN nel roster,
+  si salvano con il profilo, i bot ne hanno di casuali. Valori sconosciuti → '' e 'dot'. Non toccano fisica, urti o classifica.
+- **Grafica**: `art.kart(char, body, color, hat, eyes)`, `art.portrait(char, size, hat, eyes)`; gli ultimi due sono facoltativi. `glider(char)` e `rocket(char)` invariati.
+- **Identità**: titolo e logo «Turbo Pets Kart», chiave di salvataggio diversa da quella dell'altro gioco, porta 4243. Crediti a Giulio Capecchi nel gioco, nel README e in NOTICE.

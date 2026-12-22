@@ -1,7 +1,7 @@
 {
-  "name": "turbo-pixel-kart",
+  "name": "turbo-pets-kart",
   "version": "1.0.0",
-  "description": "Gioco di kart in pixel art, giocabile da soli, fino a quattro sullo stesso schermo e in LAN",
+  "description": "Kart in pixel art con i 18 pets di Herdr Pets: da soli, fino a quattro sullo stesso schermo e in LAN",
   "license": "MIT",
   "private": true,
   "type": "module",

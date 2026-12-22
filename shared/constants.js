@@ -7,7 +7,7 @@ export const GRID = WORLD / CELL;   // 1024
 export const MAX_KARTS = 12;
 export const KART_R = 14;           // raggio di collisione
 export const GRAVITY = 520;         // unità/s²
-export const PORT = 4242;
+export const PORT = 4243;          // Turbo Pixel Kart usa 4242: i due giochi possono stare accesi insieme
 
 export const SURF = Object.freeze({
   OFFROAD: 0, ROAD: 1, WALL: 2, VOID: 3, WATER: 4, BOOST: 5, RAMP: 6, GLIDE: 7,
@@ -27,15 +27,53 @@ export const CC = Object.freeze({
 });
 
 // Statistiche da 1 a 5; quella del pilota e quella del kart si sommano (2..10, media 6).
+// I 18 pets di Herdr Pets (© 2026 Giulio Capecchi, licenza MIT: vedi NOTICE). `species` è l'id nel progetto originale.
+// colors: corpo, chiaro, accento. La somma delle statistiche è 15 per tutti.
 export const CHARACTERS = Object.freeze([
-  { id: 'gatto',  name: 'Miciotto', desc: 'Gatto rosso, equilibrato',      stats: { speed: 3, accel: 3, weight: 3, handling: 3, traction: 3 }, colors: ['#e8762c', '#fff1d6', '#2f4fa8'] },
-  { id: 'rana',   name: 'Ranocchia', desc: 'Leggera, scatta subito',       stats: { speed: 2, accel: 5, weight: 1, handling: 4, traction: 3 }, colors: ['#4fbf4a', '#e9f7b0', '#c23b57'] },
-  { id: 'robot',  name: 'Bullone',  desc: 'Robot pesante e veloce',        stats: { speed: 5, accel: 1, weight: 5, handling: 2, traction: 2 }, colors: ['#9fb2c4', '#48e0e8', '#d8453a'] },
-  { id: 'volpe',  name: 'Fiammella', desc: 'Volpe agile in curva',         stats: { speed: 3, accel: 3, weight: 2, handling: 5, traction: 2 }, colors: ['#d9531e', '#fff6ea', '#3a2a4d'] },
-  { id: 'polpo',  name: 'Tentacolo', desc: 'Polpo, tiene su ogni fondo',   stats: { speed: 3, accel: 3, weight: 2, handling: 2, traction: 5 }, colors: ['#8a4fd0', '#f0b8ff', '#f2c230'] },
-  { id: 'orso',   name: 'Brunone',  desc: 'Orso, sposta chiunque',         stats: { speed: 4, accel: 2, weight: 5, handling: 2, traction: 2 }, colors: ['#7a4a2a', '#e6c79a', '#2f9e6b'] },
-  { id: 'drago',  name: 'Scintilla', desc: 'Draghetta, gran velocità',     stats: { speed: 5, accel: 2, weight: 3, handling: 3, traction: 2 }, colors: ['#d23a5e', '#ffd75e', '#3b7dd8'] },
-  { id: 'pinguino', name: 'Ghiacciolo', desc: 'Pinguino, scatto e tenuta', stats: { speed: 2, accel: 4, weight: 2, handling: 3, traction: 4 }, colors: ['#27324f', '#ffffff', '#f5a623'] },
+  { id: 'anatra', species: 'duck', name: "Anatra", desc: "Allegra, buona in tutto", quip: "Quack. Hai provato a spiegarlo a me?",
+    stats: { speed: 3, accel: 4, weight: 2, handling: 3, traction: 3 }, colors: ['#f6cf45', '#fbe58c', '#f08a24'] },
+  { id: 'oca', species: 'goose', name: "Oca", desc: "Prepotente, non cede il passo", quip: "Honk! Chi ha toccato il mio ramo?",
+    stats: { speed: 4, accel: 3, weight: 3, handling: 3, traction: 2 }, colors: ['#f4f1ea', '#d9d3c4', '#f08a24'] },
+  { id: 'blob', species: 'blob', name: "Blob", desc: "Gommoso, incollato alla strada", quip: "Sono fatto al 90% di caffè e stack trace.",
+    stats: { speed: 2, accel: 4, weight: 2, handling: 2, traction: 5 }, colors: ['#7bd389', '#c4f3cb', '#3f9e5a'] },
+  { id: 'gatto', species: 'cat', name: "Gatto", desc: "Equilibrato, fa finta di niente", quip: "Ti ho buttato il commit giù dal tavolo. Apposta.",
+    stats: { speed: 3, accel: 3, weight: 3, handling: 3, traction: 3 }, colors: ['#f0a35a', '#fbd3a3', '#c9762f'] },
+  { id: 'drago', species: 'dragon', name: "Drago", desc: "Gran velocità, poco scatto", quip: "Sputo fuoco solo sui test ballerini.",
+    stats: { speed: 5, accel: 2, weight: 3, handling: 3, traction: 2 }, colors: ['#5bbf6a', '#f1e3a8', '#3c8d4a'] },
+  { id: 'polpo', species: 'octopus', name: "Polpo", desc: "Otto braccia, tiene ovunque", quip: "Otto braccia, zero conflitti di merge.",
+    stats: { speed: 3, accel: 3, weight: 2, handling: 2, traction: 5 }, colors: ['#e57bb0', '#f7b9d7', '#b84d86'] },
+  { id: 'gufo', species: 'owl', name: "Gufo", desc: "Preciso in ogni curva", quip: "Uh… hai letto la documentazione? No? Uh.",
+    stats: { speed: 3, accel: 2, weight: 2, handling: 5, traction: 3 }, colors: ['#a0724a', '#e9d6b4', '#f0a830'] },
+  { id: 'pinguino', species: 'penguin', name: "Pinguino", desc: "Scatto e tenuta sul freddo", quip: "Tutto sotto controllo. In produzione fa solo freschino.",
+    stats: { speed: 2, accel: 4, weight: 2, handling: 3, traction: 4 }, colors: ['#2c3550', '#ffffff', '#f5a623'] },
+  { id: 'tartaruga', species: 'turtle', name: "Tartaruga", desc: "Un carro armato col guscio", quip: "Chi va piano va sano. Tanto la CI è lenta comunque.",
+    stats: { speed: 2, accel: 2, weight: 5, handling: 2, traction: 4 }, colors: ['#9ccf6a', '#d8c27a', '#4f8a3c'] },
+  { id: 'lumaca', species: 'snail', name: "Lumaca", desc: "Lenta a partire, poi chi la prende?", quip: "Arrivo, arrivo. Sto ancora facendo il checkout.",
+    stats: { speed: 5, accel: 1, weight: 2, handling: 3, traction: 4 }, colors: ['#c7d48f', '#d98b4a', '#9c5a28'] },
+  { id: 'spettro', species: 'ghost', name: "Fantasma", desc: "Leggerissimo, sfugge a tutti", quip: "Bu! Ah no, era solo un segfault.",
+    stats: { speed: 3, accel: 4, weight: 1, handling: 4, traction: 3 }, colors: ['#ecebf7', '#ffffff', '#f5b0c8'] },
+  { id: 'axolotl', species: 'axolotl', name: "Axolotl", desc: "Scatta subito, pesa niente", quip: "Rigenero il codice perduto. Quasi sempre.",
+    stats: { speed: 2, accel: 5, weight: 1, handling: 4, traction: 3 }, colors: ['#f7a9c4', '#fcd5e3', '#e0628f'] },
+  { id: 'capibara', species: 'capybara', name: "Capibara", desc: "Calmo, solido, imperturbabile", quip: "Rilassati. Passa tutto, anche questo bug.",
+    stats: { speed: 4, accel: 2, weight: 4, handling: 2, traction: 3 }, colors: ['#b07a4e', '#c99a6e', '#7a5233'] },
+  { id: 'cactus', species: 'cactus', name: "Cactus", desc: "Veloce, ma scivola fuori strada", quip: "Abbracciami. Anzi, meglio di no.",
+    stats: { speed: 4, accel: 3, weight: 4, handling: 3, traction: 1 }, colors: ['#57a86a', '#ff7aa8', '#c8693f'] },
+  { id: 'robot', species: 'robot', name: "Robot", desc: "Pesante e velocissimo", quip: "BIP. Ho lanciato i test. Erano zero. Tutti verdi.",
+    stats: { speed: 5, accel: 1, weight: 5, handling: 2, traction: 2 }, colors: ['#a9b4c2', '#59e3ff', '#ff5a5a'] },
+  { id: 'coniglio', species: 'rabbit', name: "Coniglio", desc: "Scatto e sterzo da record", quip: "Ho già scavato tre tunnel nel tuo monorepo.",
+    stats: { speed: 2, accel: 5, weight: 1, handling: 5, traction: 2 }, colors: ['#f2ede4', '#d8d0c2', '#f5a9b8'] },
+  { id: 'fungo', species: 'mushroom', name: "Fungo", desc: "Tranquillo su ogni terreno", quip: "Cresco bene al buio, come i tuoi TODO.",
+    stats: { speed: 3, accel: 3, weight: 2, handling: 3, traction: 4 }, colors: ['#d9473f', '#f1e2c4', '#ffffff'] },
+  { id: 'chonk', species: 'chonk', name: "Chonk", desc: "Enorme. Spostati.", quip: "Non sono grasso. Ho solo tante dipendenze.",
+    stats: { speed: 4, accel: 1, weight: 5, handling: 1, traction: 4 }, colors: ['#c9b39a', '#efe3d2', '#8f7a63'] },
+]);
+/** Aspetto a scelta del giocatore: non cambia la guida. '' = niente cappello; 'dot' = occhi normali del pet. */
+export const HATS = Object.freeze([
+  { id: '', name: 'Niente' }, { id: 'crown', name: 'Corona' }, { id: 'tophat', name: 'Cilindro' }, { id: 'propeller', name: 'Elica' }, { id: 'halo', name: 'Aureola' },
+  { id: 'wizard', name: 'Mago' }, { id: 'beanie', name: 'Berretto' }, { id: 'tinyduck', name: 'Paperella' },
+]);
+export const EYES = Object.freeze([
+  { id: 'dot', name: 'Normali' }, { id: 'star', name: 'Stelle' }, { id: 'cross', name: 'Croci' }, { id: 'ring', name: 'Tondi' }, { id: 'swirl', name: 'Spirali' }, { id: 'round', name: 'Dolci' },
 ]);
 export const KARTS = Object.freeze([
   { id: 'classico', name: 'Classico',  stats: { speed: 3, accel: 3, weight: 3, handling: 3, traction: 3 } },
