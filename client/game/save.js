@@ -3,7 +3,11 @@ import { CHARACTERS, KARTS, TRACKS, CUPS, HATS, EYES } from '/shared/constants.j
 
 const VERSION = 1;
 const MAIN_KEY = 'turbo-pets-kart:v1';
-const GHOST_PREFIX = 'turbo-pets-kart:fantasma:';
+// Versione della guida: quando cambia la velocità dei kart i tempi di prima non sono confrontabili. Restano da parte in
+// `oldRecords` (e i fantasmi sotto il prefisso di allora), e la bacheca riparte vuota.
+const DRIVING = 2;
+const OLD_GHOSTS = 'turbo-pets-kart:fantasma:';
+const GHOST_PREFIX = `${OLD_GHOSTS}${DRIVING}:`;
 
 export const DEFAULT_OPTIONS = Object.freeze({
   music: 0.7, sfx: 0.85,
@@ -108,16 +112,18 @@ export function createSave(storage = defaultStorage()) {
   try { raw = JSON.parse(storage.getItem(MAIN_KEY)); } catch { /* salvataggio illeggibile: si riparte dai valori predefiniti */ }
   if (!isObj(raw) || raw.v !== VERSION) raw = {};
 
+  const sameDriving = raw.driving === DRIVING;
   const save = {
     options: cleanOptions(raw.options),
     profile: cleanProfile(raw.profile),
-    records: cleanRecords(raw.records),
+    records: sameDriving ? cleanRecords(raw.records) : {},
+    oldRecords: cleanRecords(sameDriving ? raw.oldRecords : raw.records),
     trophies: cleanTrophies(raw.trophies),
     extra: isObj(raw.extra) ? raw.extra : {},
 
     persist() {
-      const { options, profile, records, trophies, extra } = save;
-      try { storage.setItem(MAIN_KEY, JSON.stringify({ v: VERSION, options, profile, records, trophies, extra })); return true; }
+      const { options, profile, records, oldRecords, trophies, extra } = save;
+      try { storage.setItem(MAIN_KEY, JSON.stringify({ v: VERSION, driving: DRIVING, options, profile, records, oldRecords, trophies, extra })); return true; }
       catch { return false; }
     },
     /** Coppia generica per gli altri moduli (la lobby ci tiene nome e gettone). */
@@ -153,9 +159,9 @@ export function createSave(storage = defaultStorage()) {
 
     clearProgress() {
       for (const t of TRACKS) for (const c of ['50', '100', '150', '200', 'specchio']) {
-        try { storage.removeItem(`${GHOST_PREFIX}${t.id}:${c}`); } catch { /* storage negato */ }
+        for (const prefix of [GHOST_PREFIX, OLD_GHOSTS]) try { storage.removeItem(`${prefix}${t.id}:${c}`); } catch { /* storage negato */ }
       }
-      save.records = {}; save.trophies = {}; save.persist();
+      save.records = {}; save.oldRecords = {}; save.trophies = {}; save.persist();
     },
   };
   return save;
