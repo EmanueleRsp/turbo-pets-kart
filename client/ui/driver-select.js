@@ -1,13 +1,15 @@
-// Scelta di pet, kart, cappello e occhi: griglia intera da soli, un pannello a testa col nastro dei pets in compagnia.
+// Scelta di pilota e kart, vestiti come li ha lasciati il Garage: griglia intera da soli, un pannello a testa col nastro dei piloti in compagnia.
 import { C, plate, board, rect, chip, drawKart, ride, shadowBlob, ease, wrapText, fitText } from './kit.js';
-import { petOf, petGrid, petStrip, stripStep, petVoice, bubble, cycle, lookRows, lookName, turnLook, statRow, STATS, SIDE } from './pets.js';
+import { pilotOf, pilotGrid, pilotStrip, stripStep, pilotVoice, bubble, cycle, statRow, STATS, createKartGrid, usableKarts, drawKartLine } from './pilots.js';
+import { standKart, tallOf } from './kart-stand.js';
 import { createFocus } from './focus.js';
 import { deviceTag } from './players.js';
 import { keycap } from './chrome.js';
 import { padCap, padInk } from './pad-art.js';
 import { padKind } from '../game/pad.js';
 import { PLAYER_COLORS, liveries } from '../game/setup.js';
-import { CHARACTERS, KARTS } from '/shared/constants.js';
+import { CHARACTERS, KARTS, GIRO_OPEN } from '/shared/constants.js';
+import { PILOT } from './words-own.js';
 
 const PLAYER = PLAYER_COLORS;
 const ROOM = [0, 1, 2, 3];
@@ -17,31 +19,31 @@ export function createDriverSelect(app) {
   const nav = createFocus({ input, audio });
   const team = ROOM.map(() => ({ row: 0, ready: false, slide: 0 }));
   const shown = ROOM.map(() => ({}));                 // valori animati delle barre
-  let t = 0, spin = 0, picks = [], locked = null;
+  const kartGrid = createKartGrid(app);
+  let t = 0, spin = 0, picks = [], usable = [], locked = null;
 
   const statsOf = (p) => {
-    const c = petOf(p.char).stats, k = KARTS.find((e) => e.id === p.body).stats;
+    const c = pilotOf(p.char).stats, k = KARTS.find((e) => e.id === p.body).stats;
     return Object.fromEntries(STATS.map(([id]) => [id, c[id] + k[id]]));
   };
   // Preparare un kart costa qualche millisecondo: lo si chiede solo quando la scelta sta ferma un attimo.
   const ready = ROOM.map(() => null), since = ROOM.map(() => 0);
   function kartOf(i, p) {
-    const color = liveries(picks.slice(0, flow.players))[i], key = `${p.char}/${p.body}/${color || ''}/${p.hat}/${p.eyes}`;
+    const color = liveries(picks.slice(0, flow.players))[i], who = flow.rider(i), key = `${color || ''}/${JSON.stringify(who)}`;
     if (ready[i]?.want !== key) { ready[i] = { ...ready[i], want: key }; since[i] = t; }
     if (ready[i].key !== key && (t - since[i] > 0.09 || !ready[i].set)) {
-      // Chi scorre veloce non fa chiasso: parla solo il pet su cui ci si ferma.
-      if (ready[i].set && ready[i].char !== p.char) petVoice(audio, p.char);
-      Object.assign(ready[i], { key, char: p.char, set: ride(art, p, color) });
+      // Chi scorre veloce non fa chiasso: parla solo il pilota su cui ci si ferma.
+      if (ready[i].set && ready[i].char !== p.char) pilotVoice(audio, p.char);
+      Object.assign(ready[i], { key, char: p.char, set: ride(art, who, color) });
     }
     return ready[i].set;
   }
 
   function confirm() { save.persist(); flow.afterDrivers(); }
 
-  function preview(ctx, i, cx, by, scale) {
-    const set = kartOf(i, picks[i]);
-    // Cappello alto su un pet alto: il kart scende quanto basta perché la punta resti nello schermo.
-    by += Math.min(14, Math.max(0, Math.max(...set.frames.map((f) => f.ay)) * scale - by + 4));
+  /** `room`: dove poggia il kart e quanto posto ha (vedi standKart). */
+  function preview(ctx, i, cx, room) {
+    const set = kartOf(i, picks[i]), { scale, by } = standKart(picks[i].body, tallOf(set.frames), room);
     for (let r = 0; r < 10; r++) {
       const hw = Math.round(36 * scale * Math.sqrt(1 - ((r - 4.5) / 5.5) ** 2));
       rect(ctx, cx - hw, by - 6 + r, hw * 2, 1, r % 2 ? C.violet : C.plum);
@@ -51,7 +53,7 @@ export function createDriverSelect(app) {
     drawKart(ctx, art, set, spin, cx, by - 1, scale);
   }
 
-  /** Statistiche di pet e kart sommate; le tacche inseguono la scelta. */
+  /** Statistiche di pilota e kart sommate; le tacche inseguono la scelta. */
   function bars(ctx, i, x, y, w) {
     const s = statsOf(picks[i]);
     for (const [id] of STATS) shown[i][id] = (shown[i][id] ?? s[id]) + (s[id] - (shown[i][id] ?? s[id])) * 0.25;
@@ -60,31 +62,30 @@ export function createDriverSelect(app) {
 
   /** Riquadri dei giocatori: in due metà affiancate, in tre e quattro gli stessi quadranti che avranno in gara. */
   const panel = (i) => (flow.players === 2 ? { x: i * 240 + 8, y: 34, w: 224, h: 218 } : { x: (i % 2) * 236 + 6, y: 31 + (i >> 1) * 120, w: 232, h: 117 });
-  /** Le quattro righe di ciascuno, nell'ordine in cui si scendono: pet, kart, cappello, occhi. Poi il pulsante. */
+  /** Le due righe di ciascuno, nell'ordine in cui si scendono: pilota e kart. Poi il pulsante. */
   const spots = (i) => {
     const b = panel(i), x = b.x + 88, w = 138;
     return flow.players === 2
-      ? { size: 32, rows: [{ x: b.x + 6, y: 143, w: 212, h: 36 }, ...[183, 199, 215].map((y) => ({ x: b.x + 6, y, w: 212, h: 14 }))], go: { x: b.x + 52, y: 232, w: 120, h: 18 } }
-      : { size: 16, rows: [{ x, y: b.y + 5, w, h: 20 }, { x, y: b.y + 28, w, h: 13 }, { x, y: b.y + 44, w: 67, h: 13 }, { x: x + 71, y: b.y + 44, w: 67, h: 13 }], go: { x, y: b.y + 98, w, h: 15 } };
+      ? { size: 32, rows: [{ x: b.x + 6, y: 143, w: 212, h: 36 }, { x: b.x + 6, y: 186, w: 212, h: 18 }], go: { x: b.x + 42, y: 216, w: 140, h: 24 } }
+      : { size: 16, rows: [{ x, y: b.y + 5, w, h: 20 }, { x, y: b.y + 30, w, h: 16 }], go: { x, y: b.y + 98, w, h: 15 } };
   };
   const inside = (p, b) => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h;
 
   function updateTeam() {
     const n = flow.players;
-    /** `step`: di quanto si cambia la riga scelta, per chi tocca un pet lontano nel nastro. */
+    /** `step`: di quanto si cambia la riga scelta, per chi tocca un pilota lontano nel nastro. */
     const act = (i, a, step = a === 'left' ? -1 : 1) => {
       const d = team[i];
       if (a === 'back') {
         audio.sfx('menuBack');
-        if (d.ready) d.ready = false; else app.go('class');
+        if (d.ready) d.ready = false; else flow.backFromDrivers();
       } else if (d.ready) return;
       else if (a === 'ok') { audio.sfx('menuOk'); d.ready = true; if (team.slice(0, n).every((e) => e.ready)) confirm(); }
-      else if (a === 'up' || a === 'down') { audio.sfx('menuMove'); d.row = (d.row + (a === 'up' ? 3 : 1)) % 4; }
+      else if (a === 'up' || a === 'down') { audio.sfx('menuMove'); d.row = 1 - d.row; }
       else {
         audio.sfx('menuMove');
         if (d.row === 0) { picks[i].char = cycle(CHARACTERS, picks[i].char, step); d.slide += step; }
-        else if (d.row === 1) picks[i].body = cycle(KARTS, picks[i].body, step);
-        else turnLook(picks[i], d.row === 2 ? 'hat' : 'eyes', step);
+        else picks[i].body = cycle(usable[i], picks[i].body, step);
       }
     };
     let personal = false;
@@ -94,10 +95,10 @@ export function createDriverSelect(app) {
       for (const a of ['back', 'ok', 'up', 'down', 'left', 'right']) if (m[a]) { act(i, a); break; }
     }
     // Esc non è di nessuno in particolare: riporta tutti alla schermata prima.
-    if (!personal && input.menu().back) { audio.sfx('menuBack'); return app.go('class'); }
+    if (!personal && input.menu().back) { audio.sfx('menuBack'); return flow.backFromDrivers(); }
     const p = input.pointer();
     if (!p.pressed) return;
-    if (p.x < 32 && p.y < 30) { audio.sfx('menuBack'); return app.go('class'); }
+    if (p.x < 32 && p.y < 30) { audio.sfx('menuBack'); return flow.backFromDrivers(); }
     for (let i = 0; i < n; i++) {
       const { rows, go, size } = spots(i), r = rows.findIndex((b) => inside(p, b));
       if (r === 0) { const n = stripStep(rows[0], size, p.x); team[i].row = 0; if (n) act(i, 'right', n); }
@@ -108,41 +109,53 @@ export function createDriverSelect(app) {
 
   function choiceRows(ctx, i) {
     const d = team[i], p = picks[i], { rows, go, size } = spots(i), big = flow.players === 2, small = { shadow: null, font: 'small' };
-    petStrip(ctx, art, p, rows[0], size, { sel: d.row === 0 && !d.ready, slide: d.slide });
+    pilotStrip(ctx, art, flow.rider(i), rows[0], size, { sel: d.row === 0 && !d.ready, slide: d.slide });
     // Nei quadranti lo spazio è poco: a scelta fatta le righe lasciano il posto al fumetto.
-    if (big || !d.ready) [KARTS.find((c) => c.id === p.body).name, lookName(p, 0), lookName(p, 1)].forEach((name, n) => {
-      const b = rows[n + 1], sel = d.row === n + 1 && !d.ready, ink = sel ? C.ink : C.cream, arrow = { ...small, color: sel ? C.wine : C.lilac }, ty = b.y + (b.h >> 1) - 4;
+    if (big || !d.ready) {
+      const { name } = KARTS.find((c) => c.id === p.body), b = rows[1], sel = d.row === 1 && !d.ready, ink = sel ? C.ink : C.cream, arrow = { ...small, color: sel ? C.wine : C.lilac }, ty = b.y + (b.h >> 1) - 4;
       plate(ctx, b.x, b.y, b.w, b.h, { sel, screws: false });
-      if (big) art.text(ctx, ['Kart', 'Cappello', 'Occhi'][n], b.x + 10, ty, { ...small, color: sel ? C.ink : C.sand });
+      if (big) art.text(ctx, 'Kart', b.x + 10, ty, { ...small, color: sel ? C.ink : C.sand });
       const x0 = big ? b.x + 84 : b.x;
       art.text(ctx, name, (x0 + b.x + b.w) / 2, ty, { ...small, color: ink, align: 'center' });
       art.text(ctx, '←', x0 + 5, ty, arrow);
       art.text(ctx, '→', b.x + b.w - 5, ty, { ...arrow, align: 'right' });
-    });
+    }
     const pulse = Math.floor(t * 2) % 2;
     plate(ctx, go.x, go.y, go.w, go.h, { screws: false, ...(d.ready ? { fill: C.green, light: C.cream, shade: '#2c7a3a' } : {}) });
-    art.text(ctx, d.ready ? 'Pronto!' : 'Conferma', go.x + go.w / 2, go.y + 3, { color: d.ready ? C.ink : pulse ? C.yellow : C.cream, shadow: null, align: 'center', font: big ? 'big' : 'small' });
+    art.text(ctx, d.ready ? 'Pronto!' : 'Conferma', go.x + go.w / 2, go.y + (big ? 5 : 3), { color: d.ready ? C.ink : pulse ? C.yellow : C.cream, shadow: null, align: 'center', font: big ? 'big' : 'small' });
   }
 
   function drawTeam(ctx) {
     const n = flow.players, devices = input.devices(), small = { shadow: null, font: 'small' };
-    chrome.header(ctx, nav, 'Pet e kart', { accent: flow.accent, t, sub: `${flow.title}  ${n} giocatori` });
+    // Prima tutti i kart, poi tutte le scritte: chi è alto sporge dal suo riquadro ma passa dietro a ciò che si legge.
     for (let i = 0; i < n; i++) {
-      const { x, y, w, h } = panel(i), seat = input.seats.list[i], dev = devices.find((e) => e.dev === seat?.dev), ch = petOf(picks[i].char);
+      const { x, y, w, h } = panel(i);
       board(ctx, x, y, w, h, { accent: PLAYER[i] });
+    }
+    for (let i = 0; i < n; i++) {
+      const { x, y } = panel(i);
+      if (n === 2) { choiceRows(ctx, i); preview(ctx, i, x + 48, { by: 122, top: 56, drop: 14, max: 1 }); }
+      else preview(ctx, i, x + 43, { by: y + 90, top: y + 6, drop: 12, max: 1 });
+    }
+    chrome.header(ctx, nav, `${PILOT} e kart`, { accent: flow.accent, t, help: 'driver', sub: `${flow.title}  ${n} giocatori` });
+    for (let i = 0; i < n; i++) {
+      const { x, y, w, h } = panel(i), seat = input.seats.list[i], dev = devices.find((e) => e.dev === seat?.dev), ch = pilotOf(picks[i].char);
       const name = seat?.missing ? 'Scollegato' : dev?.name || 'Gamepad', tint = seat?.missing ? C.pink : C.lilac;
-      choiceRows(ctx, i);
       if (n === 2) {
         art.text(ctx, ch.name, x + w - 10, y + 7, { color: C.yellow, shadow: C.ink, align: 'right', font: 'big' });
-        art.text(ctx, ch.desc, x + w - 10, y + 23, { ...small, color: C.sand, align: 'right' });
-        preview(ctx, i, x + 48, 122, 1);
-        deviceTag(ctx, art, seat?.dev || 'p0', fitText(art, name, 100, { font: 'small' }), x + 38, y + 10, tint);
+        const label = fitText(art, name, 100, { font: 'small' });
+        chip(ctx, x + 35, y + 6, art.measure(label, { font: 'small' }) + 22, 16, C.ink, 2);
+        deviceTag(ctx, art, seat?.dev || 'p0', label, x + 38, y + 10, tint);
+        art.text(ctx, ch.desc, x + w - 10, y + 23, { font: 'small', shadow: C.ink, color: C.sand, align: 'right' });
         bars(ctx, i, x + 101, 72, 24);
         bubble(ctx, art, ch.quip, x + 97, 96, 122, { tail: 104, minH: 39 });
       } else {
-        deviceTag(ctx, art, seat?.dev || 'p0', fitText(art, name, 64, { font: 'small' }), x + 6, y + h - 14, tint);
-        preview(ctx, i, x + 43, y + 90, 1);
-        art.text(ctx, ch.name, x + 37, y + 10, { ...small, color: C.yellow, shadow: C.ink });
+        choiceRows(ctx, i);
+        const label = fitText(art, name, 64, { font: 'small' });
+        chip(ctx, x + 3, y + h - 17, art.measure(label, { font: 'small' }) + 19, 14, C.night, 2);   // chi è alto scende con le ruote fin qui
+        deviceTag(ctx, art, seat?.dev || 'p0', label, x + 6, y + h - 14, tint);
+        chip(ctx, x + 32, y + 6, art.measure(ch.name, { font: 'small' }) + 10, 16, C.ink, 2);
+        art.text(ctx, ch.name, x + 37, y + 10, { ...small, color: C.yellow, shadow: null });
         if (team[i].ready) bubble(ctx, art, ch.quip, x + 94, y + 40, 131, { tail: y + 48, minH: 38 });
         else {
           bars(ctx, i, x + 89, y + 59, 28);
@@ -167,44 +180,45 @@ export function createDriverSelect(app) {
       else for (const [label, style] of a) cx += keycap(ctx, art, label, cx, y + 14 + i * 16, style) + 3;
       art.text(ctx, b, x + w - 14, y + 16 + i * 16, { color: C.lilac, shadow: null, align: 'right', font: 'small' });
     });
-    art.text(ctx, 'Si parte quando siete tutti pronti', x + w / 2, y + h - 22, { color: C.yellow, shadow: null, align: 'center', font: 'small' });
+    art.text(ctx, 'La gara parte quando tutti hanno confermato', x + w / 2, y + h - 22, { color: C.yellow, shadow: null, align: 'center', font: 'small' });
   }
 
   function drawSolo(ctx) {
-    chrome.header(ctx, nav, 'Pet e kart', { accent: flow.accent, t });
-    petGrid(ctx, art, nav, picks[0], 12, 36, PLAYER[0]);
-    KARTS.forEach((k, i) => {
-      const x = 12 + (i % 3) * 68, y = 145 + Math.floor(i / 3) * 53, on = picks[0].body === k.id;
-      const foc = nav.zone(`k:${k.id}`, x, y, 68, 52, { to: SIDE[i] }), up = foc ? 2 : 0;
-      plate(ctx, x, y - up, 66, 50, { sel: foc, screws: false, ...(on && !foc ? { fill: PLAYER[0], light: C.cream, shade: C.wine } : {}) });
-      chip(ctx, x + 4, y + 3 - up, 58, 32, on || foc ? C.night : C.ink, 2);
-      ctx.save(); ctx.beginPath(); ctx.rect(x + 4, y + 3 - up, 58, 32); ctx.clip();
-      drawKart(ctx, art, { frames: [art.kartAt(picks[0].char, k.id, foc ? spin : 14)] }, 0, x + 32, y + 28 - up, 1);
-      ctx.restore();
-      art.text(ctx, k.name, x + 33, y + 38 - up, { color: on || foc ? C.ink : C.cream, shadow: null, align: 'center', font: 'small' });
-    });
-    const c = petOf(picks[0].char), k = KARTS.find((e) => e.id === picks[0].body);
+    chrome.header(ctx, nav, `${PILOT} e kart`, { accent: flow.accent, t, help: 'driver' });
+    pilotGrid(ctx, art, nav, flow.rider(0), 12, 36, PLAYER[0]);
+    kartGrid(ctx, nav, { who: picks[0], usable: usable[0], x0: 12, y0: 145, pitch: 35, color: PLAYER[0], spin, side: [GIRO_OPEN ? 'garage' : 'go', 'go', 'go'] });
+    const c = pilotOf(picks[0].char);
     const px = Math.round(224 + (1 - ease.out(t / 0.3)) * 60);
     board(ctx, px, 34, 246, 152, { accent: PLAYER[0] });
-    preview(ctx, 0, px + 160, 156, 2);
+    preview(ctx, 0, px + 160, { by: 156, drop: 18 });
     art.text(ctx, c.name, px + 10, 41, { color: C.yellow, shadow: C.ink, font: 'big' });
-    wrapText(art, c.desc, 100, { font: 'small' }).forEach((l, i) => art.text(ctx, l, px + 10, 57 + i * 10, { color: C.sand, shadow: null, font: 'small' }));
+    // Girando, la coda del pilota e la sua aura arrivano fin qui.
+    wrapText(art, c.desc, 100, { font: 'small' }).forEach((l, i) => {
+      ctx.globalAlpha = 0.78; rect(ctx, px + 8, 56 + i * 10, Math.ceil(art.measure(l, { font: 'small' })) + 4, 10, C.night); ctx.globalAlpha = 1;
+      art.text(ctx, l, px + 10, 57 + i * 10, { color: C.sand, shadow: null, font: 'small' });
+    });
     bubble(ctx, art, c.quip, px + 8, 82, 96, { side: 'right', tail: 88 });
     // Il kart grande arriva fin qui: una fascia scura tiene leggibili le statistiche.
     ctx.globalAlpha = 0.78; rect(ctx, px + 2, 166, 242, 18, C.night); ctx.globalAlpha = 1;
     bars(ctx, 0, px + 8, 168, 47);
-    lookRows(ctx, chrome, nav, picks[0], px, 190, 244);
-    chrome.button(ctx, nav, 'go', locked ? 'Si parte!' : 'Avanti', px + 58, 228, 130, 21, { font: 'big', color: C.orange });
+    const said = nav.sel?.startsWith('k:') ? nav.sel.slice(2) : picks[0].body;
+    drawKartLine(ctx, art, px + 123, 189, said, save.active || null, usable[0]);
+    if (GIRO_OPEN) chrome.button(ctx, nav, 'garage', 'Personalizza', px, 211, 120, 28);
+    chrome.button(ctx, nav, 'go', locked ? 'Si parte!' : 'Avanti', px + (GIRO_OPEN ? 126 : 63), 211, 120, 28, { font: 'big', color: C.orange });
   }
 
   return {
     music: 'menu',
-    enter() {
+    /** `sel`: su che pulsante si torna. */
+    enter({ sel } = {}) {
       t = 0; locked = null; scene.set(flow.sky);
-      picks = save.profile.picks;
+      picks = ROOM.map((i) => flow.pick(i));
+      usable = ROOM.map((i) => usableKarts(flow.local ? save.accountAt(i) : save.active || null));
+      // Una scelta di quando il kart lo si aveva: un altro account, o un file portato da fuori.
+      picks.forEach((p, i) => { if (p && !usable[i].some((k) => k.id === p.body)) p.body = usable[i][0].id; });
       team.forEach((d) => { d.row = 0; d.ready = false; d.slide = 0; });
       ready.fill(null);
-      nav.sel = `c:${picks[0].char}`;
+      nav.sel = sel ?? `c:${picks[0].char}`;
     },
     update(dt) {
       t += dt; spin = (spin + dt * 7) % 24;
@@ -212,12 +226,16 @@ export function createDriverSelect(app) {
       if (flow.players > 1) return updateTeam();
       const ev = nav.update();
       if (!ev) return;
-      if (ev.type === 'back') return app.go('class');
+      if (ev.type === 'back') return flow.backFromDrivers();
       const [kind, id] = (ev.id || '').split(':');
-      if (ev.type === 'left' || ev.type === 'right') { turnLook(picks[0], ev.id, ev.type === 'left' ? -1 : 1); return; }
-      // Il pet segue il cursore; la conferma scende ai kart e poi al via, senza passi a vuoto.
+      // Il pilota segue il cursore; la conferma scende ai kart e poi al via, senza passi a vuoto.
       if (kind === 'c') { if (picks[0].char !== id) picks[0].char = id; if (ev.type === 'ok') nav.sel = `k:${picks[0].body}`; }
-      else if (kind === 'k') { picks[0].body = id; if (ev.type === 'ok') nav.sel = 'go'; }
+      else if (kind === 'k') {
+        const mine = usable[0].some((k) => k.id === id);
+        if (mine) picks[0].body = id;
+        if (ev.type === 'ok') { if (mine) nav.sel = 'go'; else audio.sfx('menuBack'); }   // non ancora vinto: la riga a destra dice come
+      }
+      else if (kind === 'garage' && ev.type === 'ok') { save.persist(); app.go('garage', { from: 'driver', char: picks[0].char }); }
       else if (kind === 'go' && ev.type === 'ok') confirm();
     },
     draw(ctx) {

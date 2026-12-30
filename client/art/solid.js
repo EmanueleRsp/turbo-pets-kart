@@ -7,16 +7,28 @@ import { ramp, shade, hex } from './pix.js';
 
 const MATS = [];
 const byKey = new Map();
-/** Materiale in cache. shiny: 0 opaco, 1 vernice, 2 metallo. glow: livello minimo (oggetti luminosi). */
-export function mat(color, { shiny = 0, glow = -9, contrast = 1, line } = {}) {
-  const key = `${color}|${shiny}|${glow}|${contrast}|${line || ''}`;
+/**
+ * Materiale in cache. shiny: 0 opaco, 1 vernice, 2 metallo. glow: livello minimo (oggetti luminosi). `tones`: le sei sfumature e il contorno già
+ * pronti (la tinta che cambia, in cangiante.js); `color` allora dice solo quanto è chiaro.
+ */
+export function mat(color, { shiny = 0, glow = -9, contrast = 1, line } = {}, tones = null) {
+  const key = `${color}|${shiny}|${glow}|${contrast}|${line || ''}${tones ? `|${tones[0]}` : ''}`;
   let m = byKey.get(key);
   if (!m) {
-    const r = ramp(color, contrast);
-    m = { id: MATS.length, ramp: r, line: line ? hex(line) : shade(r[0], -0.1), shiny, glow };
+    const r = tones ?? ramp(color, contrast);
+    m = { id: MATS.length, ramp: r, line: tones ? tones[6] : line ? hex(line) : shade(r[0], -0.1), shiny, glow, src: [color, { shiny, glow, contrast, line }] };
     MATS.push(m); byKey.set(key, m);
   }
   return m;
+}
+const toned = new WeakMap();
+/** Lo stesso materiale con la tinta cambiata da `tone(colore) → colore`; in cache per funzione. */
+export function remat(m, tone) {
+  let seen = toned.get(tone);
+  if (!seen) toned.set(tone, (seen = new Map()));
+  let r = seen.get(m);
+  if (!r) { const [color, o] = m.src; seen.set(m, (r = mat(tone(color), o))); }
+  return r;
 }
 
 const D2R = Math.PI / 180;
@@ -127,6 +139,12 @@ export function bake(model, poses = {}) {
     return { ...p, A, c };
   });
 }
+
+/** Quota più alta toccata dalle primitive non ancora ruotate da una posa. */
+export const topOf = (prims) => prims.reduce((top, { A, c, half: [x, y, z], q }) => {
+  const a = A[6] * x, b = A[7] * y, d = A[8] * z;
+  return Math.max(top, c[2] + (q === 1 ? Math.hypot(a, b, d) : Math.abs(a) + Math.abs(b) + Math.abs(d)));
+}, 0);
 
 let zb = new Float32Array(0), mb = new Uint16Array(0), lb = new Int8Array(0);
 const TH = [-0.28, 0.12, 0.5, 0.84]; // soglie dei gradini di luce
